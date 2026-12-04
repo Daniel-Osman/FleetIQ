@@ -1,0 +1,54 @@
+admission - fresh inventory, projected twin, 0.5 GiB headroom
+
+preflight before the build (exit 0):
+  preflight - storage admission for M-02a (metadata only, never a query)
+  project fleetiq-analytics-2026; bound 8 GiB; reserve 0.50 GiB
+  
+  bq ls --format=json --project_id=fleetiq-analytics-2026 bronze
+    1 object(s)
+    bq show --format=json --project_id=fleetiq-analytics-2026 bronze.yellow_trips_all -> VIEW numBytes 0 B  (view owns nothing; absent or 0 numBytes reads as 0)
+  
+  bq ls --format=json --project_id=fleetiq-analytics-2026 silver
+    2 object(s)
+    bq show --format=json --project_id=fleetiq-analytics-2026 silver.yellow_trips_classified -> VIEW numBytes 0 B  (view owns nothing; absent or 0 numBytes reads as 0)
+    bq show --format=json --project_id=fleetiq-analytics-2026 silver.yellow_trips_clean -> VIEW numBytes 0 B  (view owns nothing; absent or 0 numBytes reads as 0)
+  
+  bq ls --format=json --project_id=fleetiq-analytics-2026 gold
+    6 object(s)
+    bq show --format=json --project_id=fleetiq-analytics-2026 gold.build_facts -> TABLE numBytes 42 B
+    bq show --format=json --project_id=fleetiq-analytics-2026 gold.exec_daily -> TABLE numBytes 215,640 B
+    bq show --format=json --project_id=fleetiq-analytics-2026 gold.reject_summary -> TABLE numBytes 401 B
+    bq show --format=json --project_id=fleetiq-analytics-2026 gold.zone_daily -> TABLE numBytes 32,001,965 B
+    bq show --format=json --project_id=fleetiq-analytics-2026 gold.zone_dim -> TABLE numBytes 12,454 B
+    bq show --format=json --project_id=fleetiq-analytics-2026 gold.zone_hour_profile -> TABLE numBytes 3,022,639 B
+  
+  bq ls --format=json --project_id=fleetiq-analytics-2026 bench
+    3 object(s)
+    bq show --format=json --project_id=fleetiq-analytics-2026 bench.classification -> TABLE numBytes 185,525,995 B
+    bq show --format=json --project_id=fleetiq-analytics-2026 bench.fixture_classified -> VIEW numBytes 0 B  (view owns nothing; absent or 0 numBytes reads as 0)
+    bq show --format=json --project_id=fleetiq-analytics-2026 bench.rule_fixture -> TABLE numBytes 1,684 B
+  
+  owned total: 220,780,820 B (210.55 MiB, 0.21 GiB) over 12 object(s)
+  
+  modelled per-mart estimate (modelled, not measured - 100 B/row; tasks/plan-m02a.md, D32):
+    gold.zone_dim                 260 rows x 100 B =       26,000 B
+    gold.exec_daily              1827 rows x 100 B =      182,700 B
+    gold.zone_daily            475020 rows x 100 B =   47,502,000 B
+    gold.zone_hour_profile      43680 rows x 100 B =    4,368,000 B
+    estimate total: 52,078,700 B (49.67 MiB, 0.05 GiB)
+  
+  replacement: bench.classification 185,525,995 B (a rebuild replaces one table)
+  scratch:     185,525,995 B (the same figure again, for the injection copy)
+  reserve:     536,870,912 B (0.50 GiB headroom)
+  storage arithmetic: 220,780,820 + 52,078,700 + 185,525,995 + 185,525,995 + 536,870,912 = 1,180,782,422 B of 8,589,934,592 B bound
+  storage owned 0.21 GiB + estimate 0.05 GiB <= 8 GiB OK
+guard job fleetiq_mtd_5d463c38: metadata query billed 20.00 MiB of its 100 MiB cap
+guard: month-to-date billed 43.20 GiB (includes 20.00 MiB for this check)
+  snapshot only; this does not reserve capacity against concurrent jobs.
+BigQuery error in query operation: Error processing job 'fleetiq-
+analytics-2026:fleetiq_20261204_032649_6f2de5': Access Denied: Table fleetiq-
+analytics-2026:region-us.INFORMATION_SCHEMA.TABLE_STORAGE: User does not have
+permission to query table fleetiq-analytics-2026:region-
+us.INFORMATION_SCHEMA.TABLE_STORAGE, or perhaps it does not exist.
+job fleetiq_20261204_032649_6f2de5 FAILED  billed unknown  elapsed 5283 ms  cap 33,554,432 B (row written)
+REFUSED: the twin projection sql/_rendered/bench/twin_projection.sql exited 1

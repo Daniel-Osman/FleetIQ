@@ -1,0 +1,11 @@
+selection 2019-05 7359 rows 2019-05-01..2019-05-31 job=fleetiq_20261204_031439_075318 OK
+twin fleetiq-analytics-2026.bench.zone_daily_unpartitioned present, expires 2026-12-04T04:36:53Z
+arm A: sql/_rendered/bench/arm_a.sql at cap 128 MiB, cache off
+  guard job fleetiq_mtd_a4ae486b: metadata query billed 20.00 MiB of its 100 MiB cap
+  guard: month-to-date billed 43.27 GiB (includes 20.00 MiB for this check)
+    snapshot only; this does not reserve capacity against concurrent jobs.
+  n,s
+  7359,100750731.24
+  job fleetiq_20261204_040923_bc179c ok  billed 10.00 MiB  elapsed 6497 ms  cap 134,217,728 B  sha256 d1212e74ee46
+    guard: project-scoped; account-wide usage not observable without billing export.
+REFUSED: arm A metadata: referenced table is '@{projectId=fleetiq-analytics-2026; datasetId=bench; tableId=zone_daily_unpartitioned}', expected 'fleetiq-analytics-2026.bench.zone_daily_unpartitioned'

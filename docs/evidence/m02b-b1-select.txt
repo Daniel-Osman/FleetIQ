@@ -1,0 +1,7 @@
+guard job fleetiq_mtd_af0df21e: metadata query billed 20.00 MiB of its 100 MiB cap
+guard: month-to-date billed 43.15 GiB (includes 20.00 MiB for this check)
+  snapshot only; this does not reserve capacity against concurrent jobs.
+Error in query string: Error processing job 'fleetiq-
+analytics-2026:fleetiq_20261204_031111_9676b5': Syntax error: Unexpected keyword
+ROWS at [9:20]
+job fleetiq_20261204_031111_9676b5 FAILED  billed unknown  elapsed 4948 ms  cap 33,554,432 B (row written)

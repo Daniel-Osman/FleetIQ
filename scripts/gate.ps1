@@ -86,7 +86,7 @@ function Get-RelLabel([string]$path) {
 
 function Invoke-Capped([string[]]$cliArgs, [int]$gib) { return & $bq @cliArgs -MaxGiB $gib }
 
-$scriptFiles = @('scripts/bq.ps1', 'scripts/gate.ps1', 'scripts/build.ps1', 'scripts/preflight.ps1', 'scripts/guard-attack.ps1')
+$scriptFiles = @('scripts/bq.ps1', 'scripts/bench.ps1', 'scripts/gate.ps1', 'scripts/build.ps1', 'scripts/preflight.ps1', 'scripts/guard-attack.ps1')
 
 function Get-FileHashHex([string]$rel) {
   $p = Join-Path $root $rel

@@ -27,9 +27,18 @@
   is written empty and printed as `unknown`, never as 0. `-LogPath` exists so the guard attack can
   use a throwaway ledger.
 
+  Cap: one value, resolved once. `-MaxGiB n` is the legacy surface and keeps its meaning
+  (`-MaxGiB 0` is no limit to BigQuery). `-MaxBytes n` is the byte-level surface, for caps a
+  whole GiB cannot express (B1, tasks/plan-m02b.md), and takes a positive count: an explicit
+  `0` or a negative refuses. Only the absent flag falls back to the default, still 1 GiB. Both
+  flags on one call refuses. The guard decision, the submitted `--maximum_bytes_billed`, the
+  ledger's cap_bytes and every message read that one resolved value, so the job and the record
+  cannot disagree (D25).
+
   Usage:
     ./scripts/bq.ps1 q "SELECT 1 AS ok"
     ./scripts/bq.ps1 run sql/silver/silver_build.sql -MaxGiB 60
+    ./scripts/bq.ps1 run sql/gold/gold_query.sql -MaxBytes 1048576
     ./scripts/bq.ps1 guard        # decision self-test, no BigQuery call
 #>
 [CmdletBinding()]
@@ -37,6 +46,7 @@ param(
   [Parameter(Position=0)][ValidateSet('q','run','guard')][string]$Mode = 'q',
   [Parameter(Position=1)][string]$Sql,
   [int]$MaxGiB = 1,
+  [int64]$MaxBytes = 0,
   [switch]$NoCache,
   [string]$LogPath = ''
 )
@@ -71,6 +81,33 @@ function Get-TextHash([string]$text) {
 function Format-Bytes($b) {
   if ($null -eq $b -or "$b" -eq '') { return 'unknown' }
   return ('{0:N2} MiB' -f ([double]$b / 1MB))
+}
+
+function Resolve-BqCap {
+  # The one place the cap is decided. Returns @{ ok = $true; bytes; from = 'gib'|'bytes'; gib }
+  # or @{ ok = $false; reason }. Both flags refuses: two caps would let the ledger, the guard
+  # and the submitted maximumBytesBilled disagree, which is exactly what D25 forbids.
+  # -MaxBytes is a positive count. An explicit 0 or a negative refuses; only the absent flag
+  # leaves the legacy 1 GiB default in place (tasks/plan-m02b.md, Cap plumbing).
+  param([bool]$GiBGiven, [int64]$GiB, [bool]$BytesGiven, [int64]$Bytes)
+  if ($GiBGiven -and $BytesGiven) {
+    return @{ ok = $false; reason = '-MaxGiB and -MaxBytes are mutually exclusive; pass one, not both.' }
+  }
+  if ($BytesGiven) {
+    if ($Bytes -lt 0) { return @{ ok = $false; reason = "-MaxBytes must be a positive integer: $Bytes is negative." } }
+    if ($Bytes -eq 0) { return @{ ok = $false; reason = '-MaxBytes must be a positive integer; omit it for the 1 GiB default.' } }
+    return @{ ok = $true; bytes = [int64]$Bytes; from = 'bytes' }
+  }
+  return @{ ok = $true; bytes = ([int64]$GiB * 1GB); gib = [int64]$GiB; from = 'gib' }
+}
+
+function Format-Cap($cap) {
+  # A cap given in bytes prints in bytes; one given in GiB prints in GiB, as before.
+  # Invariant culture keeps the grouping in the message and in the self-test identical.
+  if ($cap.from -eq 'bytes') {
+    return [string]::Format([Globalization.CultureInfo]::InvariantCulture, '{0:N0} B', $cap.bytes)
+  }
+  return [string]::Format([Globalization.CultureInfo]::InvariantCulture, '{0:N0} GiB', $cap.gib)
 }
 
 function Initialize-Ledger {
@@ -172,6 +209,16 @@ function Test-Budget([int64]$metaUsed, $fee, [int64]$cap, [int64]$ceiling) {
   return (Test-WithinCeiling ([int64]$metaUsed + [int64]$fee) $cap $ceiling)
 }
 
+# Resolved before anything runs, so a contradictory or negative cap refuses with 2 and no job.
+$resolvedCap = Resolve-BqCap -GiBGiven $PSBoundParameters.ContainsKey('MaxGiB') -GiB $MaxGiB `
+  -BytesGiven $PSBoundParameters.ContainsKey('MaxBytes') -Bytes $MaxBytes
+if (-not $resolvedCap.ok) {
+  Write-Host "REFUSED: $($resolvedCap.reason)" -ForegroundColor Red
+  exit 2
+}
+$cap = [int64]$resolvedCap.bytes
+$capText = Format-Cap $resolvedCap
+
 if ($Mode -eq 'guard') {
   # The decision table. No BigQuery call, no ledger write.
   $script:fails = 0
@@ -202,12 +249,48 @@ if ($Mode -eq 'guard') {
   Show 'fee ignored would allow'      (Test-Budget $meta 0 $cap $ceiling) $true
   Show 'fee included crosses the line' (Test-Budget $meta 20971521 $cap $ceiling) $false
   Show 'unknown fee cannot decide'    ($null -eq (Test-Budget $meta $null $cap $ceiling)) $true
+
+  # --- cap plumbing: -MaxGiB legacy, -MaxBytes, exclusivity. All offline. -------------------
+  # A probe that throws (the resolver is missing) reads as a failed case, never as a pass.
+  function Show-Cap([string]$label, [scriptblock]$probe, [bool]$expected) {
+    $actual = $false
+    try { $actual = [bool](& $probe) } catch { $actual = $false }
+    Show $label $actual $expected
+  }
+  Show-Cap 'cap -MaxGiB 60 resolves 60 GiB' {
+    $r = Resolve-BqCap -GiBGiven $true -GiB 60 -BytesGiven $false -Bytes 0
+    $r.ok -and $r.from -eq 'gib' -and $r.bytes -eq ([int64]60 * 1GB)
+  } $true
+  Show-Cap 'cap default resolves 1 GiB' {
+    $r = Resolve-BqCap -GiBGiven $false -GiB 1 -BytesGiven $false -Bytes 0
+    $r.ok -and $r.from -eq 'gib' -and $r.bytes -eq [int64]1GB
+  } $true
+  Show-Cap 'cap -MaxBytes 1048576 resolves exact bytes' {
+    $r = Resolve-BqCap -GiBGiven $false -GiB 1 -BytesGiven $true -Bytes 1048576
+    $r.ok -and $r.from -eq 'bytes' -and $r.bytes -eq [int64]1048576
+  } $true
+  Show-Cap 'cap -MaxGiB with -MaxBytes refuses' {
+    -not (Resolve-BqCap -GiBGiven $true -GiB 1 -BytesGiven $true -Bytes 1048576).ok
+  } $true
+  Show-Cap 'cap -MaxBytes -1 refuses' {
+    -not (Resolve-BqCap -GiBGiven $false -GiB 1 -BytesGiven $true -Bytes -1).ok
+  } $true
+  Show-Cap 'cap explicit -MaxBytes 0 refuses' {
+    -not (Resolve-BqCap -GiBGiven $false -GiB 1 -BytesGiven $true -Bytes 0).ok
+  } $true
+  Show-Cap 'cap absent -MaxBytes is the 1 GiB default' {
+    $r = Resolve-BqCap -GiBGiven $false -GiB 1 -BytesGiven $false -Bytes 0
+    $r.ok -and $r.bytes -eq [int64]1GB
+  } $true
+  Show-Cap 'cap message in bytes' { (Format-Cap (Resolve-BqCap -GiBGiven $false -GiB 1 -BytesGiven $true -Bytes 1048576)) -eq '1,048,576 B' } $true
+  Show-Cap 'cap message in GiB'   { (Format-Cap (Resolve-BqCap -GiBGiven $true -GiB 60 -BytesGiven $false -Bytes 0)) -eq '60 GiB' } $true
+
   if ($script:fails -gt 0) { Write-Host "guard self-test FAIL ($script:fails)" -ForegroundColor Red; exit 1 }
   Write-Host 'guard self-test OK'
   exit 0
 }
 
-if (-not $Sql) { Write-Host 'usage: bq.ps1 q "<sql>" | bq.ps1 run <file> [-MaxGiB n] | bq.ps1 guard' -ForegroundColor Red; exit 2 }
+if (-not $Sql) { Write-Host 'usage: bq.ps1 q "<sql>" | bq.ps1 run <file> [-MaxGiB n] [-MaxBytes <positive n>] | bq.ps1 guard' -ForegroundColor Red; exit 2 }
 
 $migrated = Initialize-Ledger
 if ($migrated -gt 0) { Write-Host "ledger: migrated $migrated rows to the sha256 column" -ForegroundColor DarkGray }
@@ -245,10 +328,10 @@ $mtdText = (@($mtdOut) | ForEach-Object { "$_" }) -join $nl
 # The guard query bills too, so its row is written whether it succeeded or not.
 if ($fee.ok) {
   Write-Row 'guard:information_schema' $mtdJob $fee.processed $fee.billed 0 $mtdCap (Get-TextHash $mtdSql)
-  Write-Host ("guard: metadata query billed {0} of its {1:N0} MiB cap" -f (Format-Bytes $fee.billed), ($mtdCap / 1MB)) -ForegroundColor DarkGray
+  Write-Host ("guard job {0}: metadata query billed {1} of its {2:N0} MiB cap" -f $mtdJob, (Format-Bytes $fee.billed), ($mtdCap / 1MB)) -ForegroundColor DarkGray
 } else {
   Write-Row 'guard:information_schema' $mtdJob $null $null 0 $mtdCap (Get-TextHash $mtdSql)
-  Write-Host "guard: metadata response is not attributable — $($fee.reason)" -ForegroundColor DarkGray
+  Write-Host ("guard job {0}: metadata response is not attributable — {1}" -f $mtdJob, $fee.reason) -ForegroundColor DarkGray
 }
 
 function Refuse([string]$reason) {
@@ -265,7 +348,6 @@ if ($mtdCode -ne 0) {
 $meta = ConvertFrom-MetadataOutput $mtdText
 if (-not $meta.ok) { Refuse "month-to-date spend could not be read: $($meta.reason)." }
 if (-not $fee.ok) { Refuse "the guard query's own billed bytes cannot be verified: $($fee.reason)." }
-$cap = [int64]$MaxGiB * 1GB
 $decision = Test-Budget $meta.used $fee.billed $cap $ceiling
 if ($null -eq $decision) { Refuse 'the guard query''s own billed bytes are unknown, so no decision is possible.' }
 $used = [int64]$meta.used + [int64]$fee.billed
@@ -273,7 +355,7 @@ Write-Host ("guard: month-to-date billed {0:N2} GiB (includes {1} for this check
 Write-Host '  snapshot only; this does not reserve capacity against concurrent jobs.' -ForegroundColor DarkGray
 
 if (-not $decision) {
-  Write-Host ("REFUSED: project guard. month-to-date billed {0:N2} GiB + cap {1:N2} GiB > {2} GiB ceiling." -f ($used / 1GB), ($cap / 1GB), ($ceiling / 1GB)) -ForegroundColor Red
+  Write-Host ("REFUSED: project guard. month-to-date billed {0:N2} GiB + cap {1} > {2} GiB ceiling." -f ($used / 1GB), $capText, ($ceiling / 1GB)) -ForegroundColor Red
   Write-Host '  This guard is project-scoped; account-wide usage is not observable without billing export.' -ForegroundColor DarkGray
   Write-Host '  No target job was submitted.' -ForegroundColor Red
   exit 2
@@ -302,11 +384,11 @@ finally {
 
 if ($code -ne 0) {
   $out | ForEach-Object { Write-Host "$_" -ForegroundColor Red }
-  Write-Host ("job {0} FAILED  billed {1}  elapsed {2} ms  cap {3:N0} GiB (row written)" -f $jobId, (Format-Bytes $bb), $sw.ElapsedMilliseconds, $MaxGiB) -ForegroundColor Red
+  Write-Host ("job {0} FAILED  billed {1}  elapsed {2} ms  cap {3} (row written)" -f $jobId, (Format-Bytes $bb), $sw.ElapsedMilliseconds, $capText) -ForegroundColor Red
   exit $code
 }
 
 $out
-Write-Host ("job {0} ok  billed {1}  elapsed {2} ms  cap {3:N0} GiB  sha256 {4}" -f $jobId, (Format-Bytes $bb), $sw.ElapsedMilliseconds, $MaxGiB, $hash.Substring(0, 12)) -ForegroundColor Green
+Write-Host ("job {0} ok  billed {1}  elapsed {2} ms  cap {3}  sha256 {4}" -f $jobId, (Format-Bytes $bb), $sw.ElapsedMilliseconds, $capText, $hash.Substring(0, 12)) -ForegroundColor Green
 Write-Host '  guard: project-scoped; account-wide usage not observable without billing export.' -ForegroundColor DarkGray
 exit 0

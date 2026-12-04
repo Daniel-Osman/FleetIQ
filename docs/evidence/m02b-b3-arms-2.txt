@@ -1,0 +1,23 @@
+selection 2019-05 7359 rows 2019-05-01..2019-05-31 job=fleetiq_20261204_031439_075318 OK
+twin fleetiq-analytics-2026.bench.zone_daily_unpartitioned present, expires 2026-12-04T04:36:53Z
+slice committed 215 MiB from docs/costs/run-log.csv
+arm A: sql/_rendered/bench/arm_a.sql at cap 128 MiB, cache off
+  guard job fleetiq_mtd_a716cd72: metadata query billed 20.00 MiB of its 100 MiB cap
+  guard: month-to-date billed 43.30 GiB (includes 20.00 MiB for this check)
+    snapshot only; this does not reserve capacity against concurrent jobs.
+  n,s
+  7359,100750731.24
+  job fleetiq_20261204_041654_b9930e ok  billed 10.00 MiB  elapsed 6093 ms  cap 134,217,728 B  sha256 d1212e74ee46
+    guard: project-scoped; account-wide usage not observable without billing export.
+arm A processed=9,667,512 B billed=10,485,760 B slots=45 partitions=0 table=fleetiq-analytics-2026.bench.zone_daily_unpartitioned
+arm B: sql/_rendered/bench/arm_b.sql at cap 128 MiB, cache off
+  guard job fleetiq_mtd_6ff1c510: metadata query billed 20.00 MiB of its 100 MiB cap
+  guard: month-to-date billed 43.33 GiB (includes 20.00 MiB for this check)
+    snapshot only; this does not reserve capacity against concurrent jobs.
+  n,s
+  7359,100750731.24
+  job fleetiq_20261204_041723_9ce61e ok  billed 10.00 MiB  elapsed 6835 ms  cap 134,217,728 B  sha256 f16ba11117ab
+    guard: project-scoped; account-wide usage not observable without billing export.
+arm B processed=176,616 B billed=10,485,760 B slots=126 partitions=31 table=fleetiq-analytics-2026.gold.zone_daily
+arms agree rows=7359 fare=100750731.24 OK
+pruning partitions=31 <= 31 OK, bytes < arm A OK
