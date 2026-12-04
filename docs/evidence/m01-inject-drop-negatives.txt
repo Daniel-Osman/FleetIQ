@@ -1,0 +1,18 @@
+guard: metadata query billed 20.00 MiB of its 100 MiB cap
+guard: month-to-date billed 232.74 GiB (includes 20.00 MiB for this check)
+  snapshot only; this does not reserve capacity against concurrent jobs.
+job fleetiq_20261124_202436_abdcd5 ok  billed 20.00 MiB  elapsed 7781 ms  cap 1 GiB  sha256 3d5a9f1ecfa1
+  guard: project-scoped; account-wide usage not observable without billing export.
+guard: metadata query billed 20.00 MiB of its 100 MiB cap
+guard: month-to-date billed 232.78 GiB (includes 20.00 MiB for this check)
+  snapshot only; this does not reserve capacity against concurrent jobs.
+job fleetiq_20261124_202503_a6f712 ok  billed 10.00 MiB  elapsed 6717 ms  cap 1 GiB  sha256 58080f29b128
+  guard: project-scoped; account-wide usage not observable without billing export.
+guard: metadata query billed 20.00 MiB of its 100 MiB cap
+guard: month-to-date billed 232.81 GiB (includes 20.00 MiB for this check)
+  snapshot only; this does not reserve capacity against concurrent jobs.
+job fleetiq_20261124_202528_078d08 ok  billed 0.00 MiB  elapsed 6415 ms  cap 1 GiB  sha256 def668a88b16
+  guard: project-scoped; account-wide usage not observable without billing export.
+inject drop-negatives -> identity delta 679368
+identity FAILED as expected — the check can go red
+INJECT_EXIT=1

@@ -1,0 +1,8 @@
+# FleetIQ injection capture - marker-data
+# 2026-11-24, ./scripts/gate.ps1 -Phase foundation -Inject marker-data
+# The command's stdout as captured; the per-job guard lines were not saved for this run, so the
+# job line and the two verdicts are reproduced exactly and nothing is inferred.
+job fleetiq_20261124_204009_15e329 ok  billed 0.00 MiB  elapsed 6191 ms  cap 1 GiB  sha256 17ea881e6c11
+inject marker-data honest B -> 0 failure(s); decoy text in stored SQL: True
+inject marker-data A on B's job -> refused: job fleetiq_20261124_204009_15e329 ran 'sql/_rendered/inject/data_b.sql', not 'sql/_rendered/inject/data_a.sql'
+INJECT_EXIT=1

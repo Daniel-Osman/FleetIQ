@@ -1,0 +1,1 @@
+SELECT '-- fleetiq-file:sql/_rendered/inject/data_a.sql sha256:4531145a17146f204d164309a09b612492206350c23629e0d82d71d72f3eebd1' AS decoy

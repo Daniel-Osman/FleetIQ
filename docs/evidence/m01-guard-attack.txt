@@ -1,0 +1,63 @@
+harness: bq resolves to <tmp>\fleetiq_shim_7df53798\bq.ps1
+guard: metadata query billed 20.00 MiB of its 100 MiB cap
+REFUSED: month-to-date spend could not be read: metadata is not a complete JSON array (truncated or partial).
+  Refusing to run blind rather than falling back to the CSV ledger.
+  No target job was submitted.
+attack malformed-metadata -> exit 2, payload calls 0, ledger rows 1 OK
+guard: metadata query billed 20.00 MiB of its 100 MiB cap
+REFUSED: month-to-date spend could not be read: metadata is not a complete JSON array (truncated or partial).
+  Refusing to run blind rather than falling back to the CSV ledger.
+  No target job was submitted.
+attack truncated-metadata -> exit 2, payload calls 0, ledger rows 1 OK
+guard: metadata response is not attributable — job fleetiq_mtd_cdb5f5d2 completed without a billed byte count
+REFUSED: the guard query's own billed bytes cannot be verified: job fleetiq_mtd_cdb5f5d2 completed without a billed byte count.
+  Refusing to run blind rather than falling back to the CSV ledger.
+  No target job was submitted.
+attack unknown-fee -> exit 2, payload calls 0, ledger rows 1 OK
+guard: metadata query billed 20.00 MiB of its 100 MiB cap
+guard: month-to-date billed 260.02 GiB (includes 20.00 MiB for this check)
+  snapshot only; this does not reserve capacity against concurrent jobs.
+REFUSED: project guard. month-to-date billed 260.02 GiB + cap 1.00 GiB > 250 GiB ceiling.
+  This guard is project-scoped; account-wide usage is not observable without billing export.
+  No target job was submitted.
+attack over-budget -> exit 2, payload calls 0, ledger rows 1 OK
+guard: metadata query billed 1,024.00 MiB of its 100 MiB cap
+guard: month-to-date billed 249.00 GiB (includes 1,024.00 MiB for this check)
+  snapshot only; this does not reserve capacity against concurrent jobs.
+REFUSED: project guard. month-to-date billed 249.00 GiB + cap 1.00 GiB > 250 GiB ceiling.
+  This guard is project-scoped; account-wide usage is not observable without billing export.
+  No target job was submitted.
+attack fee-crosses-ceiling -> exit 2, payload calls 0, ledger rows 1 OK
+guard: metadata response is not attributable — the response names project 'someone-elses-project', not 'fleetiq-analytics-2026'
+REFUSED: the guard query's own billed bytes cannot be verified: the response names project 'someone-elses-project', not 'fleetiq-analytics-2026'.
+  Refusing to run blind rather than falling back to the CSV ledger.
+  No target job was submitted.
+attack other-project-fee -> exit 2, payload calls 0, ledger rows 1 OK
+guard: metadata response is not attributable — job fleetiq_mtd_4d3121bb is 'RUNNING', not DONE
+REFUSED: the guard query's own billed bytes cannot be verified: job fleetiq_mtd_4d3121bb is 'RUNNING', not DONE.
+  Refusing to run blind rather than falling back to the CSV ledger.
+  No target job was submitted.
+attack running-job-fee -> exit 2, payload calls 0, ledger rows 1 OK
+guard: metadata response is not attributable — the response names job 'fleetiq_mtd_someoneelse', not 'fleetiq_mtd_ef60f97f'
+REFUSED: the guard query's own billed bytes cannot be verified: the response names job 'fleetiq_mtd_someoneelse', not 'fleetiq_mtd_ef60f97f'.
+  Refusing to run blind rather than falling back to the CSV ledger.
+  No target job was submitted.
+attack other-job-fee -> exit 2, payload calls 0, ledger rows 1 OK
+guard: metadata response is not attributable — job fleetiq_mtd_a0261fd7 completed without a billed byte count
+REFUSED: the guard query's own billed bytes cannot be verified: job fleetiq_mtd_a0261fd7 completed without a billed byte count.
+  Refusing to run blind rather than falling back to the CSV ledger.
+  No target job was submitted.
+attack null-billed-fee -> exit 2, payload calls 0, ledger rows 1 OK
+guard: metadata query billed 20.00 MiB of its 100 MiB cap
+REFUSED: the month-to-date query exited 1.
+  Refusing to run blind rather than falling back to the CSV ledger.
+  No target job was submitted.
+attack metadata-query-failed -> exit 2, payload calls 0, ledger rows 1 OK
+guard: metadata query billed 20.00 MiB of its 100 MiB cap
+guard: month-to-date billed 1.02 GiB (includes 20.00 MiB for this check)
+  snapshot only; this does not reserve capacity against concurrent jobs.
+job fleetiq_20261124_202550_a554eb ok  billed 20.00 MiB  elapsed 17 ms  cap 1 GiB  sha256 90ca954a9feb
+  guard: project-scoped; account-wide usage not observable without billing export.
+attack clean -> exit 0, payload calls 1, ledger rows 2 OK
+guard attack OK — refusals happen before submission, and the fee changes the decision
+ATTACK_EXIT=0

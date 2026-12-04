@@ -1,0 +1,6 @@
+gate FAIL — discovery does not match what is declared (2 problem(s)):
+  discovery returned no test files under <tmp>\fleetiq_no_tests_15e58b
+  8 declared test(s) not on disk: test_bronze_per_year.sql, test_bronze_total.sql, test_counters_agree.sql, test_fixture_rules.sql, test_fixture_shape.sql, test_identity.sql, test_no_zero_counter.sql, test_rule_names.sql
+inject no-tests -> gate exit 1
+gate refused to pass with no tests — good
+INJECT_EXIT=1

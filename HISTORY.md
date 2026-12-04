@@ -280,7 +280,7 @@ identity FAILED as expected - the check can go red
 
 ```
 gate FAIL - discovery does not match what is declared (2 problem(s)):
-  discovery returned no test files under C:\Users\daniel\AppData\Local\Temp\fleetiq_no_tests_ffab3a
+  discovery returned no test files under <tmp>\fleetiq_no_tests_ffab3a
   8 declared test(s) not on disk: test_bronze_per_year.sql, test_bronze_total.sql, test_counters_agree.sql, test_fixture_rules.sql, test_fixture_shape.sql, test_identity.sql, test_no_zero_counter.sql, test_rule_names.sql
 inject no-tests -> gate exit 1
 gate refused to pass with no tests - good
@@ -329,16 +329,11 @@ rows, all collapsed).
 
 ### Git
 
-One commit exists, `24227f1` "index: add the map line" (2026-11-23 22:20 +0200), adding `NOW.md`
-only. It is not ours; it is left as it is — not amended, squashed or reset. No commit, push or
-publish was made by this work.
+At signoff, one commit existed, `24227f1` "index: add the map line" (2026-11-23 22:20 +0200), adding `NOW.md` only. A second commit, `e5a5ae2` "docs: bind specs to local source material" (2026-11-26 04:13 +0200), was added later. Neither is from this work, and both are left as they are - not amended, squashed or reset. No commit, push or publish was made by this work.
 
 ### Still unproven
 
-S3's project-scoped budget: refused with `INVALID_ARGUMENT` while the project is unlinked, so
-`sql/00_setup/budget.json` does not exist. S2's `billingEnabled: true` is unmet by decision, not by
-defect. The plan-review gate has no CLEAR at either tier and is `blocked` on a provider usage limit;
-it stays `blocked`, and the milestone PASS does not waive it.
+S3's project-scoped budget: refused with `INVALID_ARGUMENT` while the project was unlinked, so `sql/00_setup/budget.json` did not exist at signoff. After D29 the project is linked and the create may be retryable; it has not been retried. The plan-review gate has no CLEAR at either tier and is `blocked` on a provider usage limit; it stays `blocked`, and the milestone PASS does not waive it.
 
 ## M-01 signoff, 2026-11-24 - PASS (GPT-6.2 Sol)
 
@@ -347,6 +342,8 @@ it stays `blocked`, and the milestone PASS does not waive it.
 Door, in substance: **two-way for the sandbox checkpoint.** The work is reversible and touches no
 billing link, no credential and no published surface. Billing is not authorized, publish is not
 authorized, and M-02 is not authorized.
+
+That was the state at signoff; the billing link was added on 2026-11-26 (D29), after the gate.
 
 The signoff rests on `docs/evidence/m01-final-gate.txt` (198 lines, `GATE_EXIT=0`):
 
@@ -377,3 +374,260 @@ Two non-blocking LOW findings on the record were closed after the verdict, docs 
 `tasks/todo.md` also carried a stale recompute job and spend figure; both now name
 `fleetiq_20261124_213830_f6d360` and `273.19 GiB`. The gated tree was not touched: no script and no
 SQL file changed, so the digests over it still hold.
+
+## Billing slot swap, 2026-11-26 - FleetIQ linked
+
+Daniel approved the swap on 2026-11-26. Verified output:
+
+```
+billingAccountName: billingAccounts/012264-93D14B-CC1204
+billingEnabled: true
+name: projects/fleetiq-analytics-2026/billingInfo
+projectId: fleetiq-analytics-2026
+```
+
+`careful-form-434619-a3` was unlinked first; the account held four projects between the two calls.
+After the link, `gcloud billing projects list` showed five: `daniel-main-project`,
+`n8n-projects-443701`, `make-com-433122`, `fleetiq-analytics-2026`, `meal-planner-x5ppv7`.
+`bq ls --project_id=fleetiq-analytics-2026` still returned `bench`, `bronze`, `gold`, `silver`.
+Nothing was deleted.
+
+M-01 PASS remains the verdict for the tree it signed. The billing link happened after the gate, so
+the signed manifest and evidence are unchanged. The project is no longer in the sandbox: DML is
+allowed, and usage above the free tier can bill. The link alone did not clear the sandbox's 60-day
+defaults; D30 cleared `defaultTableExpirationMs` and `defaultPartitionExpirationMs` on all four
+datasets and `expirationTime` on all eight objects. The 250 GiB
+guard remains; month-to-date `273.19 GiB`, so every job still refuses until December. Data Studio can
+now connect, but no report exists. The project-scoped budget has not been created.
+
+## Budget and storage recheck, 2026-11-26
+
+Daniel approved both. No BigQuery job ran; every figure is metadata or arithmetic on row bounds, not
+a query result.
+
+`fleetiq-guard` created (D31): 5 USD, calendar month, filter `projects/827696433055`, thresholds 0.5
+and 1.0 current-spend plus 1.0 forecasted. Readback:
+
+```
+DISPLAY_NAME           UNITS  PROJECTS
+fleetiq-guard-account  5
+fleetiq-guard          5      ['projects/827696433055']
+```
+
+The create needs `CLOUDSDK_BILLING_QUOTA_PROJECT=fleetiq-analytics-2026`; the default quota project
+`daniel-helm-gws` has the Cloud Billing Budget API disabled and fails with `SERVICE_DISABLED`.
+
+Storage recheck (D32). Measured `numBytes` per object on 2026-11-26: `bench.classification`
+185,525,995; `bench.rule_fixture` 1,684; `gold.reject_summary` 401; `gold.build_facts` 42; the four
+views report 0. Owned total **185,528,122 bytes = 176.93 MiB**. Gold marts are bounded by rows -
+`zone_daily` at most 1,827 dates x 260 zones = 475,020, `zone_hour_profile` 43,680, `exec_daily`
+1,827, `zone_dim` 260 - so at 100 bytes/row they add at most 0.05 GiB, landing M-02a near 0.22 GiB
+against the 8 GiB bound. With M-02b's 5.87 GiB copy the total is about 6.1 GiB, under the 8 GiB bound
+and the 10 GiB free tier.
+
+Free tier verified on 2026-11-26 from Google's Free Tier page: 1 TiB of querying and 10 GiB of
+storage per month, calculated per billing account. Month-to-date is 273.19 GiB; M-02a's ~92 GiB
+estimate lands near 365 GiB, inside the 1 TiB tier. The 250 GiB guard is self-imposed and about four
+times stricter than the tier; raising it is Daniel's decision and was not done. The other four
+projects on the same billing account are not observable here, so the account-wide figure is unknown.
+
+## M-02a - gold marts, 2026-11-26 build and 2026-12-03 gate
+
+Executed under D33: the plan gate is `blocked` and bypassed by Daniel's name, so nothing here is
+signed as plan-approved.
+
+**Built 2026-11-26**, one `./scripts/build.ps1 -Phase gold`, `BUILD_EXIT=0`:
+
+```
+zone_dim 260 rows        exec_daily 1797 days      zone_daily 402813 rows
+zone_hour_profile 42173 rows                        owned storage 220780820 B (0.21 GiB)
+```
+
+`zone_daily` is partitioned DAY on `service_date` and clustered on `zone_id`; `exec_daily` is
+partitioned on `service_date`; `zone_dim` and `zone_hour_profile` carry neither, as the plan sets.
+Three large CTAS billed `18,330.00 MiB` each. `zone_dim` first failed after 18,828 ms with
+`division by zero: 1 / 0` because ids 56 and 103 are multi-part zones (D34); it now unions the parts
+with `ST_UNION_AGG` before `ST_CENTROID` and still fails on a real name or borough conflict. Its
+rebuild billed 10 MiB.
+
+**Tests.** Six gold tests return zero rows. The oracle is the independent witness: one submission,
+`GROUPING SETS`, both grains compared both ways. It billed `18,344.00 MiB`.
+
+**Injection M7**, proved twice: `bench.tmp_zone_daily` held 402812 rows against `zone_daily`'s
+402813, both reconciles went red on a 906-trip shortfall, exit 1; the copy was dropped and
+`bq show` exited 2. An unknown `-Inject` exits 2.
+
+**Evals and docs.** Four gold evals joined the set; 21 cases, 14 tests, discovery set-equal both
+ways. `docs/model/erd.md` and `docs/model/dictionary.md` were written from live `bq show --schema`
+and check both ways at 5/9/8/7 fields.
+
+**The first full gate failed on the cap, not the data.** `test_gold_oracle` ran under the gate's
+flat 2 GiB and BigQuery refused it:
+
+```
+Query exceeded limit for bytes billed: 2147483648. 19235078144 or higher required.
+job fleetiq_20261202_193249_50654e FAILED  billed unknown  elapsed 6650 ms  cap 2 GiB
+test test_gold_oracle ERROR
+tests 13/14 evals 21/21 - FAIL (1)
+```
+
+The plan had always given the oracle 25 GiB; the gate was the only place still at 2. D35 makes the
+cap follow the test: `$testCaps = @{ 'test_gold_oracle.sql' = 25 }`, everything else stays at
+2 GiB. That fix raised one test to its planned figure - it did not lower a gate.
+
+**Final gate, 2026-12-03**, `./scripts/gate.ps1`, capture `docs/evidence/m02a-final-gate.txt`:
+
+```
+stack digest at gate start - 5 script(s), 51 SQL file(s), manifest sha256 0bf081e47ec1c49c
+discovery OK - 14 tests set-equal both ways, 21 evals set-equal across case list, manifest and directory
+provenance OK - 35 executions, each proved by path, body hash, marker, clock and cap
+stack digest at gate end - 5 script(s), 51 SQL file(s), manifest sha256 0bf081e47ec1c49c
+stack OK - 5 script(s) and 51 SQL file(s) unchanged from start to end
+tests 14/14 evals 21/21 - PASS
+GATE_EXIT=0
+```
+
+229 lines, last line `GATE_EXIT=0`. In that capture the oracle answered from BigQuery cache
+(`billed 0.00 MiB`, same body hash `8b56ec15b6c9`) because the identical body had run on the same
+tables 22 minutes earlier (`fleetiq_20261203_005012_152374` then
+`fleetiq_20261203_011302_dff38f`). The fresh scan is proved separately, cache off:
+
+```
+job fleetiq_20261203_005012_152374 ok  billed 18,344.00 MiB  elapsed 11265 ms  cap 25 GiB  sha256 8b56ec15b6c9
+offending_rows
+0
+ORACLE_EXIT=0
+```
+
+(`docs/evidence/m02a-oracle-nocache.txt`.) Month-to-date read 20.51 GiB before that job; December
+now stands at 39.28 GiB against the 250 GiB default, with no override set.
+
+**Plan gate:** `blocked`, unchanged. `helm/plan-reviewer` (DeepSeek V4.1 Flash) REVISE;
+`helm/plan-reviewer-sol` (GPT-6.2 Sol) REVISE twice; both `Escalate: yes`; three material findings
+fixed, two deferred verbatim in `docs/decisions.md`. Execution ran under D33, recorded and not
+waived.
+
+**Review round 2 (2026-12-03).** A fresh-context reviewer returned FAIL on the milestone and two
+High findings, both fixed here: the gate digest now covers `scripts/preflight.ps1` (five scripts,
+not four), and the injection's cleanup check fails closed unless `bq show` itself says the table is
+absent - any other error now proves nothing. That second check was superseded in round 3, below:
+absence is now accepted only when `bq ls --format=json bench` succeeds and does not name
+`tmp_zone_daily`, and an unreadable listing fails closed.
+
+The re-run is green: `docs/evidence/m02a-final-gate.txt`, 229 lines, `tests 14/14 evals 21/21 -
+PASS`, `GATE_EXIT=0`, `provenance OK - 35 executions`,
+`stack OK - 5 script(s) and 51 SQL file(s) unchanged`, manifest `0bf081e47ec1c49c`. The injection
+re-ran too: `docs/evidence/m02a-inject-gold-drop-zone.txt`, 37 lines, `INJECT_EXIT=1`, both
+reconciles red, and `copy dropped: bq show reports no such table (exit 2)`.
+
+**Review round 3 (2026-12-04).** The round-2 re-read came back FAIL with exactly one High still
+open: the cleanup check's regex also accepted `Not found: Project project` and `The selected
+configuration does not exist`, so a wrong project or a dead credential still passed as absence. The
+fix drops the regex. Absence is proved only when `bq ls --format=json bench` succeeds and its
+listing does not name `tmp_zone_daily`; an unreadable listing, or a listed table, sets `$unproven`
+and exits 2. Only `scripts/gate.ps1` changed in the fix
+(`669b94eb99bbca5c6040b52da2da059c39cc79266ed618decc22567a6a1c632d`); the other four script hashes
+are unchanged.
+
+Both captures re-ran on the new tree. `docs/evidence/m02a-final-gate.txt`, 229 lines,
+`tests 14/14 evals 21/21 - PASS`, `GATE_EXIT=0`, `provenance OK - 35 executions`,
+`stack OK - 5 script(s) and 51 SQL file(s) unchanged`, manifest
+`88fff8d136dac9e2b49d922dc459f5123e86979b2aae2aafe7f3b2c6574e2d86`. The oracle again answered from
+cache at `0.00 MiB`; the cache-off companion is unchanged (`fleetiq_20261203_005012_152374`,
+`18,344.00 MiB`, 0 rows). `docs/evidence/m02a-inject-gold-drop-zone.txt` is 37 lines,
+`INJECT_EXIT=1`, line 35 reading `inject gold-drop-zone -> copy dropped: the bench listing has no
+tmp_zone_daily and bq show exited 2`.
+
+Two round-2 low findings are closed with this record: A7 states the capture's real line count and
+manifest instead of `229+ lines`, and the oracle's cache interval is written as 22m50s with both job
+ids.
+
+**Review round 3, second pass (2026-12-04).** The same reviewer's re-read failed the listing proof -
+one High. `ConvertFrom-Json` on a non-list body such as `{}` yields one object with no properties,
+so `$_.tableReference.tableId` is `$null`, `@($null) -notcontains 'tmp_zone_daily'` is true, and the
+run prints "copy dropped". Any successful command whose output is not a real listing could fake
+absence. `scripts/gate.ps1` now proves absence with a metadata count: `SELECT COUNT(*) FROM
+INFORMATION_SCHEMA.TABLES WHERE table_name = 'tmp_zone_daily'` must return 0, `bq show` must also
+fail, and the two must agree; any other answer or error fails closed. The captures above predate this
+change and are stale - the gate and the injection must be re-run on the new tree, then the same
+reviewer re-reads. **Superseded by the third pass below:** both captures now exist on the fixed tree,
+and the proof gained the two witness tables and the echoed probe text.
+
+Month-to-date in the gate read 40.13 GiB, up from 39.28 at round 2. The 0.85 GiB is gate-journal
+billing: 700 MiB in the gate (35 executions x 20 MiB metadata check) and 171 MiB in the injection
+(10 jobs), 871 MiB = 0.8506 GiB - not new marts. A single 10 MiB metadata probe was run outside the
+ledger on 2026-12-04 to confirm the view's column name (`table_name`), so the ledger is short by
+that amount.
+
+Round 3's verdict is not in: the probe fix must be re-run on the gate and the injection, then the
+same reviewer re-reads. The plan gate stays `blocked` under D33.
+
+**Review round 3, third pass (2026-12-04).** The second pass's fix still rested on a bare count:
+`SELECT COUNT(*) ... table_name = 'tmp_zone_daily'` reads 0 both when the table is gone and when the
+view cannot see `bench` at all, so a dead credential or a wrong project could pass as absence. The
+probe now returns one formatted row over `bench.INFORMATION_SCHEMA.TABLES` -
+`FORMAT('scratch=%d witnesses=%d', COUNTIF(table_name = 'tmp_zone_daily'),
+COUNTIF(table_name IN ('classification', 'rule_fixture')))` (`scripts/gate.ps1:489-524`). Absence
+counts only when the text is exactly `scratch=0 witnesses=2` - zero scratch with both `bench` witness
+tables answering - and `bq show` also fails. A `bq show` that still returns the table means the copy
+outlived the drop, not that absence was proved; a witness count other than 2, any other text or any
+error sets `$unproven` and exits 2. The pass line echoes the raw probe text, so the capture carries
+the proof. Only `scripts/gate.ps1` changed
+(`d1b1e9ca1ac54b672879fbe709127d734e8409795519c404f22bc41e0747bc57`); the other four script hashes
+are unchanged.
+
+Both captures re-ran on the new tree. `docs/evidence/m02a-final-gate.txt`, 229 lines,
+`tests 14/14 evals 21/21 - PASS`, `GATE_EXIT=0`, `provenance OK - 35 executions`,
+`stack OK - 5 script(s) and 51 SQL file(s) unchanged`, manifest
+`6d2fce7e9caad0aec0d79adc2e11675ff70773a78026370b405137fc6a3a3fd1`. The injection capture
+`docs/evidence/m02a-inject-gold-drop-zone.txt` is 42 lines, `INJECT_EXIT=1`, line 40 reading
+`inject gold-drop-zone -> copy dropped: the metadata probe returned 'scratch=0 witnesses=2' and bq
+show exited 2`.
+
+Month-to-date in the gate read 42.08 GiB, up from 39.28 at round 2. The 2026-12-04 ledger holds 256
+rows totalling 2.81 GiB, and two 10 MiB metadata probes ran outside it; the rise to 42.08 GiB is the
+re-run captures within the guard's 0.02 GiB rounding - not new marts.
+
+Round 3's verdict is not in: the same reviewer re-reads the new captures next. The plan gate stays
+`blocked` under D33, and nothing is committed.
+
+**Independent execution and round-4 verdict (2026-12-04).** A separate session, not the author,
+re-ran both captures on the same tree. `docs/evidence/m02a-independent-gate.txt`, 229 lines,
+`GATE_EXIT=0`, `tests 14/14 evals 21/21 - PASS`, `provenance OK - 35 executions`, manifest digest
+`6d2fce7e9caad0ae` at gate start and gate end; apart from job ids, clocks and month-to-date readings
+it matches `m02a-final-gate.txt` line for line. `docs/evidence/m02a-independent-inject.txt`, 42
+lines, `INJECT_EXIT=1`: the copy held 402812 rows, both reconciles went red short by 906 trips each
+(59808 vs 58902 on 2021-03-02; 8437322 vs 8436416 on zone 132), and line 40 reads `copy dropped: the
+metadata probe returned 'scratch=0 witnesses=2' and bq show exited 2`.
+
+The first injection attempt died of an OpenCode server restart after both reconciles and before the
+`finally` at `scripts/gate.ps1:489`. Its capture lost the exit line and `bench.tmp_zone_daily`
+survived: `numBytes` 32,001,891 over 402,812 rows. Daniel approved the cleanup; the re-run's
+`CREATE OR REPLACE` overwrote the orphan and the same `finally` dropped it, and `bq show` now exits 2
+with `Not found: Table fleetiq-analytics-2026:bench.tmp_zone_daily`.
+
+Month-to-date rose 42.08 to 43.12 GiB across the independent runs. The completed gate billed 700 MiB
+over 70 ledger rows and the completed injection 201 MiB over 12; the remaining ~164 MiB is the killed
+attempt, which paid for both reconciles and the copy but never reached cleanup.
+
+**Round 4 verdict: UNPROVEN, no defect.** The reviewer re-checked all 56 hashes, both independent
+captures against the author's, 40 job ids against the ledger, HEAD unchanged (`e5a5ae2`, `24227f1`)
+and nothing staged. It withheld PASS because it cannot execute and no novel holdout ran. Residuals,
+quote-level: "The successful rerun proves cleanup after normal completion, not cleanup after process
+death"; `Holdout: not run`, because the independent injection repeats the existing M7 case. Door:
+two-way for the patch; billed bytes are irreversible.
+
+Harness note: an OpenCode server restart killed ./scripts/gate.ps1 -Inject gold-drop-zone after both reconciles and before the finally at scripts/gate.ps1:489, losing the capture and leaving bench.tmp_zone_daily (~32 MB); the re-run's CREATE OR REPLACE and finally recovered it, no fix available.
+
+The plan gate stays `blocked` under D33, so nothing here is plan-approved. Commit, publish and the
+next milestone are not authorized; the close decision is Daniel's.
+
+## M-02a close (2026-12-04)
+
+Daniel closed M-02a as UNPROVEN, no defect, on the round-4 verdict. A non-author session re-ran the
+gate and the injection on the same tree, and both captures matched the author's:
+`docs/evidence/m02a-independent-gate.txt` (229 lines, `GATE_EXIT=0`, digest `6d2fce7e9caad0ae`) and
+`docs/evidence/m02a-independent-inject.txt` (42 lines, `INJECT_EXIT=1`).
+
+The residual the reviewer named stands recorded: cleanup after process death is unproven, and no novel
+holdout ran. The plan gate stays `blocked` under D33, so M-02 remains unsigned as PASS.

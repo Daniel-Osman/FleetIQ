@@ -1,0 +1,8 @@
+guard: metadata query billed 20.00 MiB of its 100 MiB cap
+guard: month-to-date billed 20.51 GiB (includes 20.00 MiB for this check)
+  snapshot only; this does not reserve capacity against concurrent jobs.
+offending_rows
+0
+job fleetiq_20261203_005012_152374 ok  billed 18,344.00 MiB  elapsed 11265 ms  cap 25 GiB  sha256 8b56ec15b6c9
+  guard: project-scoped; account-wide usage not observable without billing export.
+ORACLE_EXIT=0

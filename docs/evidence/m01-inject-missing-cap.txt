@@ -1,0 +1,10 @@
+# FleetIQ injection capture - missing-cap
+# 2026-11-24, ./scripts/gate.ps1 -Phase foundation -Inject missing-cap
+stack digest at gate start - 4 script(s), 35 SQL file(s), manifest sha256 27bc19ed0e1b5111
+  scripts/bq.ps1 cb84a85f77949acfd053b63bb9c2786436017d874c6c35f89a45fab41fd182a5
+  scripts/gate.ps1 6f5d562a337be7d742e29b49bb00f59b660410ede02132178e637fe3e4d837f4
+  scripts/build.ps1 4dd53e62528170441357ec5a79f532e18fa31db1096aaa484969f351f223c06a
+  scripts/guard-attack.ps1 785066c470972f18547ad3dcd435ec36039239c39e01b0a404986da5ce808200
+inject missing-cap -> refused: job fleetiq_synthetic_nocap carries no cap
+  payload calls 0: the response was synthetic, no job was submitted.
+INJECT_EXIT=1
