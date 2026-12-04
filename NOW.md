@@ -6,7 +6,7 @@ Index: NYC TLC trips in BigQuery. **M-01 PASS**; billing linked (D29); **M-02b c
 
 M-02c closed to docs only: `docs/looker/01-executive-command-center.md` and
 `docs/looker/02-geographic-demand-intelligence.md`. PASS — `helm/shipwright-reviewer-flash`
-(DeepSeek V4.1 Flash), 2026-12-04. Nothing committed. Canvas remains UNVERIFIED in both docs;
+(DeepSeek V4.1 Flash), 2026-12-04. The two docs, the plan, the ledger and this NOW line are committed as `e709064`; `sql/_rendered/bench/` stays untracked by Daniel's call. Canvas remains UNVERIFIED in both docs;
 M-02a remains **UNPROVEN, no defect** and `bench PASS` remains withheld by D37.
 
 M-01 (foundation checkpoint) is **PASS - GPT-6.2 Sol, `helm/shipwright-reviewer`, 2026-11-24.**
