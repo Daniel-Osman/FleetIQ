@@ -11,7 +11,7 @@ seasonality, and significant changes" (source material §4). The decision it ans
 module's buildable half; the canvas is Daniel's.
 
 Provisional because the chart inventory is a draft until the screens are seen and approved
-(`screens/screen-inventory.md`); a design-first approval replaces this file.
+(`docs/design/screen-inventory.md`); a design-first approval replaces this file.
 
 ## Mart contract (`gold.exec_daily`, one row per service date)
 
