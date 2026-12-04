@@ -45,8 +45,15 @@ the killed first attempt; sandbox defaults cleared 2026-11-26 (D30).
 
 ## Next
 
-- M-02c docs are closed and uncommitted. Next step is Daniel's commit decision; nothing further is
-  authorized - no canvas, no publish, no M-03 plan.
+- **M-02c is committed**: docs `e709064`, record `7b99a5d`, research fold `48e733b`. Nothing is
+  uncommitted; `sql/_rendered/bench/` stays untracked by Daniel's call.
+- **Canvas build authorized 2026-12-04** by Daniel's "go": dashboard 01 on `gold.exec_daily`, by
+  `docs/looker/01-build-sheet.md` (122 lines, new, uncommitted). The canvas line flips in both docs
+  only after every chart is checked and the capture sits in `docs/evidence/`. No report exists yet.
+- Build sheet review: `shipwright-reviewer-flash` REVISE twice - the `2019-05` witness credited with
+  a volume check the benchmark cannot supply, then one leftover row carrying the same claim. Both
+  fixed; the final row was checked by direct read, not by a third review. Other checks passed:
+  counters, project id, nine fields, cap quote, spec files byte-identical to HEAD.
 - **M-02a stays closed** UNPROVEN, no defect; its plan gate stays `blocked` under D33.
 - **Budget live (D31):** `fleetiq-guard` on `projects/827696433055`, 5 USD/month, 50% / 100% / 100%
   forecasted. `sql/00_setup/budget.json` was never produced; the live budget is the record.
