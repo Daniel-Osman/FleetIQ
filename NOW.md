@@ -1,9 +1,13 @@
 # NOW - FleetIQ
 
-Index: NYC TLC trips in BigQuery. **M-01 PASS**; billing linked (D29); **M-02b closed 2026-12-04 with
-a measurement PASS; `bench PASS` withheld by D37**.
+Index: NYC TLC trips in BigQuery. **M-01 PASS**; billing linked (D29); **M-02b closed; measurement PASS, `bench PASS` withheld by D37. M-02c docs closed PASS 2026-12-04; reviewer `helm/shipwright-reviewer-flash` (DeepSeek V4.1 Flash).**
 
 ## Status
+
+M-02c closed to docs only: `docs/looker/01-executive-command-center.md` and
+`docs/looker/02-geographic-demand-intelligence.md`. PASS — `helm/shipwright-reviewer-flash`
+(DeepSeek V4.1 Flash), 2026-12-04. Nothing committed. Canvas remains UNVERIFIED in both docs;
+M-02a remains **UNPROVEN, no defect** and `bench PASS` remains withheld by D37.
 
 M-01 (foundation checkpoint) is **PASS - GPT-6.2 Sol, `helm/shipwright-reviewer`, 2026-11-24.**
 Door: two-way - the billing link is reversible; publish is not authorized. Billing was linked after
@@ -38,14 +42,13 @@ the killed first attempt; sandbox defaults cleared 2026-11-26 (D30).
 
 ## Next
 
-- **M-02b gate and review.** B1-B6 are done, the report is written, and the gate has two runs; run 2
-  carries `GATE_EXIT=0` (`m02b-gate-2.txt`, `tests 14/14 evals 21/21 - PASS`). The milestone closed
-  with a measurement PASS. **Next is M-02c, only when Daniel says.**
+- M-02c docs are closed and uncommitted. Next step is Daniel's commit decision; nothing further is
+  authorized - no canvas, no publish, no M-03 plan.
 - **M-02a stays closed** UNPROVEN, no defect; its plan gate stays `blocked` under D33.
 - **Budget live (D31):** `fleetiq-guard` on `projects/827696433055`, 5 USD/month, 50% / 100% / 100%
   forecasted. `sql/00_setup/budget.json` was never produced; the live budget is the record.
 - Not authorized: commit, push, publish, Data Studio report, forecasting, reject-rule changes,
-  silver rebuild, M-02c.
+  silver rebuild.
 
 ## Verified (2026-12-04)
 

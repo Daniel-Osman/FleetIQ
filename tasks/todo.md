@@ -149,6 +149,28 @@ are what the plan claims, not what has run.
 | B5 | Drop and absence proofs | `scratch=0 witnesses=2` from a cache-off job; `bq show` prints the exact not-found text; pass line echoes the probe; spend `<= 2048 MiB` from read numbers | `./scripts/bench.ps1 *> docs/evidence/m02b-bench.txt` | `scripts/bench.ps1`, `docs/evidence/m02b-bench.txt`, `docs/costs/run-log.csv` | done - `scratch=0 witnesses=2 job=fleetiq_20261204_045039_0ed56c OK`; `bq show: Not found: Table fleetiq-analytics-2026:bench.zone_daily_unpartitioned OK`; twin `exp=2026-12-04T05:46:02Z` quoted before the drop (`job fleetiq_20261204_045014_797514`, billed 0). The twin is absent now. The run ended `spend unverified: billed bytes did not read for 1 job(s): refusal probe (fleetiq_20261204_044938_552c2b)`, exit 2, no `bench PASS`, by Daniel's ruling; capture `docs/evidence/m02b-bench.txt` |
 | B6 | Report | arm table (arm, bytes processed, billed, slot ms, result), partial coverage of spec criterion 6, what did not improve | `Get-Content docs/costs/benchmark.md` | `docs/costs/benchmark.md` | done - `docs/costs/benchmark.md` carries the run facts, the arm table (A 9,667,512 B processed / 10,485,760 B billed / 34 slot ms; B 176,616 B / 10,485,760 B / 158), the 54.7x processed-bytes claim with equal rows and fare, the equal-bill and slot-ms caveats, the partial coverage of criterion 6 (no `zone_id` clustering, pre-aggregated to M3), the PASS-withheld ruling and the 719 MiB spend. `verify` reads the report |
 
+## Ledger - M-02c (Looker specs)
+
+| # | Task | Acceptance | Verify | Files | Status |
+|---|---|---|---|---|---|
+| C1 | Executive command center spec | six charts; decision rows 1-6; acceptance as `V0-V4` in `tasks/plan-m02c.md` | `V0-V4` block from `tasks/plan-m02c.md` run verbatim -> `two docs exactly OK` / `headings 1-6 x2 OK` / `labels 6x6 OK` / `per-mart field parity and filter columns OK` / `product x1, canvas sentence x1 OK`, exit 0; `git status --porcelain -uall docs/looker/` -> exactly `01-executive-command-center.md` and `02-geographic-demand-intelligence.md`, nothing else; `git diff --check` -> exit 0 | `docs/looker/01-executive-command-center.md`, `tasks/plan-m02c.md` | done — 108 lines, six charts, decision rows 1-6 of `SPEC-executive-command-center.md` |
+| C2 | Geographic demand intelligence spec | six charts; decision rows 1-6; acceptance as `V0-V4` in `tasks/plan-m02c.md` | `V0-V4` block from `tasks/plan-m02c.md` run verbatim -> `two docs exactly OK` / `headings 1-6 x2 OK` / `labels 6x6 OK` / `per-mart field parity and filter columns OK` / `product x1, canvas sentence x1 OK`, exit 0; `git status --porcelain -uall docs/looker/` -> exactly `01-executive-command-center.md` and `02-geographic-demand-intelligence.md`, nothing else; `git diff --check` -> exit 0 | `docs/looker/02-geographic-demand-intelligence.md`, `tasks/plan-m02c.md` | done — 123 lines, six charts, decision rows 1-6 of `SPEC-geographic-demand-intelligence.md` |
+
+## Evidence record — M-02c
+
+M-02c — PASS     (2026-12-04)
+Verdict: PASS - helm/shipwright-reviewer-flash (DeepSeek V4.1 Flash), 2026-12-04
+Acceptance: six charts per spec; decision rows 1-6 of each spec.
+Plan round: 2 plan reviews, both REVISE; Daniel then approved the named fixes and the docs with no third review
+Changed: `docs/looker/01-executive-command-center.md`, `docs/looker/02-geographic-demand-intelligence.md` | Tree: HEAD `07f675e14953aa72722f3521b58b1885437b7444`, `git write-tree` `90918cf65513d1315a0f8bfd5c8bd7fde0da939d` — the two docs under `docs/looker/` are untracked, so that tree does not contain them and the verdict rests on the working-tree files
+Gates: `V0-V4` block from `tasks/plan-m02c.md` run verbatim -> `two docs exactly OK` / `headings 1-6 x2 OK` / `labels 6x6 OK` / `per-mart field parity and filter columns OK` / `product x1, canvas sentence x1 OK`, exit 0; `git status --porcelain -uall docs/looker/` -> exactly `01-executive-command-center.md` and `02-geographic-demand-intelligence.md`, nothing else; `git diff --check` -> exit 0
+Holdout: extracted all twelve `Decision answered` cells and required each quote to appear verbatim in its spec's "Decisions it must answer" table -> 12/12 `IN SPEC`
+Review: helm/shipwright-reviewer-flash - round 1 REVISE with 2 findings, both closed; confirming round PASS
+Spend: nil - no bq query or job in the slice
+Open: Canvas UNVERIFIED in both docs; no report was built, connected, published or shared. M-02a remains **UNPROVEN, no defect**; `bench PASS` withheld by D37.
+Deviation: doc 02 chart 6 is a `zone_id`-filtered two-series line chart with an unfiltered city baseline blended in at canvas time, rather than the per-zone small multiples named in `tasks/plan-m02c.md:60,142`. It stays within spec row 6, which offers "small multiples / filter by zone". The partner's judgment is that the plan text stays as written so the reason for the change stays traceable; record the deviation here instead of editing the plan.
+Door: two-way, docs-only — additions to a spec set, no code, SQL, job, or spend; this slice cannot itself prove a Data Studio canvas can render chart 6's blended second source or the bubble map, nor that the live page still calls the product Data Studio
+
 **M-02b closed 2026-12-04** — shipwright-reviewer (GPT-6.2 Sol) PASS on the measurement record, door
 two-way; bench PASS withheld on the probe's 1 MiB unread bill (D37). Reviewer's holdout verbatim:
 `Holdout: The offline wrapper rejected a byte cap one above Int64.MaxValue with exit 1 before submitting a job.`
