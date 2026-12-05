@@ -1,12 +1,18 @@
 # NOW - FleetIQ
 
-Index: NYC TLC trips in BigQuery. **M-01 PASS**; billing linked (D29); **M-02b closed; measurement PASS, `bench PASS` withheld by D37. M-02c docs closed PASS 2026-12-04; reviewer `helm/shipwright-reviewer-flash` (DeepSeek V4.1 Flash).**
+Index: NYC TLC trips in BigQuery. **M-01 PASS**; billing linked (D29); **M-02b closed; measurement PASS, `bench PASS` withheld by D37. M-02c docs closed PASS 2026-12-04; reviewer `helm/shipwright-reviewer-flash` (DeepSeek V4.1 Flash).** **M-03 portfolio case study PASS 2026-12-05; reviewer `helm/shipwright-reviewer` (GPT-6.2 Sol); uncommitted.**
 
 ## Status
 
+M-03 (portfolio case study) is **PASS - GPT-6.2 Sol, `helm/shipwright-reviewer`, 2026-12-05**, scoped
+confirmation of the corrections on the final tree after two FAIL rounds (9 findings, then headline
+arithmetic). Delivery is `site/index.html`, one self-contained page fed by `site/data/exec.json`
+(1,797 rows), with the extract query at `sql/exports/exec_daily_extract.sql`. Every figure on the
+page reconciles to `evals/cases.psd1`. The page sums accepted trips, not riders. Uncommitted.
+
 M-02c closed to docs only: `docs/looker/01-executive-command-center.md` and
 `docs/looker/02-geographic-demand-intelligence.md`. PASS — `helm/shipwright-reviewer-flash`
-(DeepSeek V4.1 Flash), 2026-12-04. The two docs, the plan, the ledger and this NOW line are committed as `e709064`; `sql/_rendered/bench/` stays untracked by Daniel's call. Canvas remains UNVERIFIED in both docs;
+(DeepSeek V4.1 Flash), 2026-12-04. The two docs, the plan, the ledger and this NOW line are committed as `e709064`; `sql/_rendered/bench/` stays untracked by Daniel's call. Canvas is **NOT BUILT** in all three looker docs (D38): the Data Studio build was abandoned 2026-12-05;
 M-02a remains **UNPROVEN, no defect** and `bench PASS` remains withheld by D37. The research topic
 was folded in on 2026-12-04 — intent at `docs/product/intent.md`, the two screen drafts at
 `docs/design/`, the Makkook comparison at `docs/product/source/2026-11-24-vs-makkook.md`;
@@ -45,11 +51,12 @@ the killed first attempt; sandbox defaults cleared 2026-11-26 (D30).
 
 ## Next
 
-- **M-02c is committed**: docs `e709064`, record `7b99a5d`, research fold `48e733b`. Nothing is
-  uncommitted; `sql/_rendered/bench/` stays untracked by Daniel's call.
-- **Canvas build authorized 2026-12-04** by Daniel's "go": dashboard 01 on `gold.exec_daily`, by
-  `docs/looker/01-build-sheet.md` (122 lines, new, uncommitted). The canvas line flips in both docs
-  only after every chart is checked and the capture sits in `docs/evidence/`. No report exists yet.
+- **Committed earlier**: docs `e709064`, record `7b99a5d`, research fold `48e733b`. **M-03 is
+  uncommitted**: `site/`, `sql/exports/`, the D38 doc edits and the run-log rows; `sql/_rendered/bench/`
+  stays untracked by Daniel's call.
+- **Canvas abandoned (D38), 2026-12-05**: dashboard 01 was authorized on 2026-12-04 and never built;
+  three automation passes failed on the editor's transient menus. The three `docs/looker/` files now
+  read `Canvas: NOT BUILT`; the build sheet stays as the record of what was intended.
 - Build sheet review: `shipwright-reviewer-flash` REVISE twice - the `2019-05` witness credited with
   a volume check the benchmark cannot supply, then one leftover row carrying the same claim. Both
   fixed; the final row was checked by direct read, not by a third review. Other checks passed:
@@ -59,6 +66,16 @@ the killed first attempt; sandbox defaults cleared 2026-11-26 (D30).
   forecasted. `sql/00_setup/budget.json` was never produced; the live budget is the record.
 - Not authorized: commit, push, publish, Data Studio report, forecasting, reject-rule changes,
   silver rebuild.
+
+## Verified (2026-12-05, M-03)
+
+- playwright 1.65.2 headless at 1440x900 and 390x844: console 0 messages, 0 page errors; marks
+  non-zero in all three charts; seasonality vertices 12/12/12/12/11; label overlaps 0; 390 px
+  `scrollWidth 390 == innerWidth 390`, 0 offenders.
+- Rendered counters equal `evals/cases.psd1`: trips 272,085,511; gross_total 4,991,498,321.60;
+  1,797 rows; bounds 2017-12-31..2022-12-01; peak 9 Mar 2018 364,897; trough 12 Apr 2020 4,218.
+- `sha256(sql/exports/exec_daily_extract.sql)` `82824ec4e751...` equals the run-log row for
+  `fleetiq_20261205_084103_d40edf` (0 B billed, cache hit); the first run billed 10 MiB at a 16 MiB cap.
 
 ## Verified (2026-12-04)
 

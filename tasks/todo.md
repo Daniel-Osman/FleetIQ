@@ -178,3 +178,26 @@ Residual: the drop and not-found proofs establish absence at capture time; absen
 afterwards as a free metadata read on 2026-12-04 with `scripts/preflight.ps1` (`owned
 220,780,820 B`) and `bq show` (`not found`). No capture file was written for that re-check, so it
 stands as a stated check, not evidence.
+## Ledger - M-03 (Portfolio case study)
+
+| # | Task | Acceptance | Verify | Files | Status |
+|---|---|---|---|---|---|
+| P1 | Build the page | one self-contained `site/index.html` - inline CSS, JS and data, no CDN, opens from disk; `site/data/exec.json` from one capped query; sums reconcile to the frozen counters | rendered sums in the DOM; 1,797 rows; `sha256(sql/exports/exec_daily_extract.sql)` equals the run-log sha256 | `site/index.html`, `site/data/exec.json` | done - 103,747 B at first build, 104,675 B after review fixes |
+| P2 | Provenance | the extract query is reviewable and its hash matches the run-log row that produced the data | `sha256` (UTF-8, trimmed) equals the `sha256` column for job `fleetiq_20261205_084103_d40edf` | `sql/exports/exec_daily_extract.sql` | done - 119 B, hash `82824ec4e751...` |
+| P3 | Independent review | an independent reviewer PASSes the final tree, or every finding is closed and the closure confirmed | `helm/shipwright-reviewer` | `site/index.html` | round 1 FAIL, 9 findings, all closed; round 2 FAIL on headline arithmetic, corrected; scoped confirmation PASS; no third full pass |
+| P4 | Record the route change | D38 and the three `Canvas:` lines state the abandonment and the delivery; NOW points at the artifact | `rg -n D38 docs/`; `rg -n "Canvas:" docs/looker/` | `docs/decisions.md`, `docs/looker/01-executive-command-center.md`, `docs/looker/02-geographic-demand-intelligence.md`, `docs/looker/01-build-sheet.md`, `tasks/plan-m02c.md` | done |
+
+## Evidence record - M-03
+
+M-03 - PASS     (2026-12-05)
+Verdict: PASS - helm/shipwright-reviewer (GPT-6.2 Sol), 2026-12-05; scoped confirmation of the corrections on the final tree, after two FAIL rounds
+Acceptance: a self-contained case study page whose every figure reconciles to `evals/cases.psd1`, reviewed by an independent reader, with the abandoned Data Studio route recorded in D38
+Plan round: no plan gate - a bounded artifact, docs and one static page, no risk path, no data-model, money or permission surface
+Changed: `site/index.html` (new, 104,675 B), `site/data/exec.json` (new, 77,152 B, 1,797 rows), `sql/exports/exec_daily_extract.sql` (new, 119 B), `docs/costs/run-log.csv` (+4 rows), `docs/decisions.md` (+D38), the two `docs/looker/` spec docs and `01-build-sheet.md` canvas lines, `tasks/plan-m02c.md` (+1 superseded marker)
+Tree: HEAD `b512f695398322d1121dbaca172b037e70d61fbf`; `site/index.html` sha256 `2191cbf3483508d983ed85b810afa5657db2d6f490a2bccf5edb0582e9c13978` - untracked, so that tree does not contain it and the verdict rests on the working-tree files
+Gates: playwright 1.65.2 headless at 1440x900 and 390x844 -> console 0 messages / 0 page errors at both widths; chart marks non-zero (volume 2 paths + 1 marker, seasonality 5 paths, weekday 7 rects); seasonality vertices 12/12/12/12/11; label overlaps chart-volume=0 chart-seasonality=0 chart-weekday=0; 390 px scrollWidth 390 == innerWidth 390, 0 offenders; rendered trips 272,085,511 and gross_total 4,991,498,321.60 match `evals/cases.psd1`; $18.35 per trip; bounds 2017-12-31..2022-12-01; peak 9 Mar 2018 364,897; pandemic trough 12 Apr 2020 4,218; Nov 2019 223,934 / Nov 2022 103,771 / 46% of the Nov 2019 level; weekday 113,289-172,659; sha256(`sql/exports/exec_daily_extract.sql`) `82824ec4e751c7bc18a2b8c76b52b646d5acd6ee36a5c924f4b6c06e2788d8eb` == the run-log sha256 for job `fleetiq_20261205_084103_d40edf`; `git diff --check` exit 0
+Holdout: independently grouped the extract by month and compared the peaks with the rendered SVG and caption -> 2019 peaks at vertex 3 (March, 7,721,790 trips); 2021 peaks at vertex 11 (November, 3,382,218 trips); both match the caption at both widths. Round 1's holdout FAILED and the claim it broke was removed: "January is the quiet month" was disproved (August is 2019's lowest month, 5,935,150 trips), and the caption now states only the per-year peaks
+Review: helm/shipwright-reviewer (GPT-6.2 Sol) - round 1 FAIL with 9 findings (2 high, 4 medium, 3 low), all closed; round 2 FAIL on headline arithmetic ("46% below" for a figure that is 46.3% OF the 2019 level), corrected to "recovered only to 46% of their November 2019 volume"; scoped confirmation PASS, no third full pass
+Spend: 10,485,760 B billed by the first execution of the extract query at a 16,777,216 B cap (`fleetiq_20261205_083943_f72c22`); second execution 0 B, a cache hit on the same SQL hash (`fleetiq_20261205_084103_d40edf`)
+Open: Data Studio canvas abandoned (D38) and permanently unbuilt; M-02a remains UNPROVEN with no known defect; `bench PASS` withheld by D37; the page sums accepted trips, not riders; nothing committed, published, deployed or shared
+Door: two-way - local files only, no publish, no spend beyond the cached extract, nothing external depends on it

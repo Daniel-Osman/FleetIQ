@@ -1,0 +1,1 @@
+SELECT service_date, trips, gross_fare, gross_total FROM `fleetiq-analytics-2026.gold.exec_daily` ORDER BY service_date

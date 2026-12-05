@@ -1,5 +1,7 @@
 # Plan - M-02c: Data Studio specs, chart by chart
 
+> Partly superseded by D38 (2026-12-05): the canvas-line assertions in V4 and in the acceptance criteria below describe the state at M-02c close and no longer hold. The specs' canvas line now reads `NOT BUILT`; see D38.
+
 **Status: `approved`, revision 3.** Docs-only: no query, no job, no spend, no canvas. There is no risk path, so the default tier applied - `helm/plan-reviewer`, **one revision, then Daniel**. Round 2 returned findings; all are applied in this revision. Daniel closed the gate on 2026-12-04 without a third review, so the build starts from this text. This file is not a promise: neither doc exists yet, no report has been built, and no number below is measured by this slice. M-02a's marts are live; M-02a closed **UNPROVEN, no defect**, and M-02b is closed with `bench PASS` withheld (D37), so this prose describes fields `docs/model/dictionary.md` verified against the live schema.
 
 Roadmap: `tasks/plan-m02.md` §"M-02c - Data Studio specs, chart by chart". Inputs:

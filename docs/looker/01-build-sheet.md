@@ -7,10 +7,10 @@ nine fields per docs/model/dictionary.md, section gold.exec_daily, checked 2026-
 
 Data Studio - checked https://docs.cloud.google.com/data-studio/welcome 2026-12-04
 
-Canvas: UNVERIFIED - no report has been built.
+Canvas: NOT BUILT - the Data Studio build was abandoned on 2026-12-05 after three automation passes failed on the editor's transient menus (D38). The delivery is the static case study at site/index.html; this spec is unchanged.
 
 Product name: Data Studio, the name the page above gives on 2026-12-04; D9 records the April 2026 rename from Looker Studio, used below.
-Status: build plan only; no report exists, so no number here is measured by it - each figure is quoted or left for the reviewer.
+Status: abandoned build sheet (D38), kept as the record of what was intended; no report exists, so no number here is measured by it - each figure is quoted or left for the reviewer.
 
 ## Data source
 
@@ -54,12 +54,11 @@ spread of `trips` for that weekday; one table groups by one dimension, so the tw
 
 - Spec route: blend two sources from `gold.exec_daily` on weekday - day grain (`service_date`, Trips)
   and weekday grain (weekday, mean and standard deviation); z = (Trips - weekday mean) / weekday
-  standard deviation, a blend calculation. A per-group standard deviation is unverified: no canvas
-  exists.
+  standard deviation, a blend calculation. A per-group standard deviation was never verified, because no canvas was built.
 - Recorded departure: a capped `bq` query through `scripts/bq.ps1` writes one row per `service_date`
   with `trips` and its z-score, and chart 4 reads that table. A new BigQuery object is a data-model
   change with a storage estimate and its own approval: named here, built nowhere. The route is
-  chosen at build time; both are recorded together, the one taken and the one not.
+  to be chosen at build time; both are recorded together, the one taken and the one not.
 
 ## The range control
 
@@ -95,10 +94,9 @@ The witness is a fare sum (`gross_fare`), not `gross_total`: it checks chart 3's
 Volume is covered by the whole-table `272085511` reconcile, not by the witness. Equal marts are
 expected, not claimed, and a number not measured stays unknown.
 
-## Five conditions that flip the canvas line
+## Five conditions that would have flipped the canvas line
 
-The `Canvas:` line in docs/looker/01-executive-command-center.md stays until all five hold. Publish
-and share stay unauthorized; a private report, readable by the build, suffices.
+The `Canvas:` line in docs/looker/01-executive-command-center.md was to stay until all five hold; the build was abandoned on 2026-12-05 (D38), so the five below record what was intended, not pending work. Publish and share stayed unauthorized; a private report, readable by the build, would have sufficed.
 
 1. all six charts render, no error tile, chart 4 by its chosen route.
 2. every reviewer check recorded with its cap and its run-log row: job id and bytes billed.

@@ -3,18 +3,19 @@
 Spec: docs/specs/SPEC-executive-command-center.md (provisional, screen-valued; dashboard 01 of five).
 Mart: gold.exec_daily, one row per service date, partitioned by service_date.
 
-Status: spec only. No Data Studio report has been built, connected or shared, and no number here is
-measured by this document.
+Status: spec only. The Data Studio canvas was abandoned on 2026-12-05 (D38) and no report was
+published or shared; no number here is measured by this document.
 
 Data Studio - checked https://docs.cloud.google.com/data-studio/welcome 2026-12-04
 
-Canvas: UNVERIFIED - no report has been built.
+Canvas: NOT BUILT - the Data Studio build was abandoned on 2026-12-05 after three automation passes failed on the editor's transient menus (D38). The delivery is the static case study at site/index.html; this spec is unchanged.
 
 Product name: Data Studio, the name the page above gives on 2026-12-04; D9 records the April 2026
 rename from Looker Studio. Every later mention of the product in this file uses Data Studio.
 
 Billing was linked to the project on 2026-11-26 (D29). A link only makes a Data Studio connection
-possible; it does not verify the canvas. No report has been built, so there is no result to check.
+possible; it does not verify the canvas. The canvas was never built (D38), so there is no result
+to check.
 
 M-02a closed UNPROVEN, no defect, and M-02b's bench PASS is withheld by D37. This document claims
 neither. It describes fields that docs/model/dictionary.md matched against the live schema on
