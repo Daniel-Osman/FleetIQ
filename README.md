@@ -5,6 +5,9 @@ public TLC tables: 279,279,726 bronze rows, a silver layer that applies seven or
 rules and counts what it drops, and gold marts at zone, day and hour grain. Every number below
 is produced by SQL in this repo; no figure was typed in from a spreadsheet.
 
+![FleetIQ case study: daily trips, seasonality and weekday demand](docs/screenshots/case-study-1440.png)
+*The case study page in `site/index.html` - every figure drawn from `site/data/exec.json`, 1,797 daily rows.*
+
 ## Results
 
 | Figure | Value | Source |
