@@ -128,7 +128,7 @@ distance. `264`/`265` are absent from `taxi_zone_geom`, so their rule must prece
 ## Success criteria
 
 1. `gcloud projects describe <project>` shows an ACTIVE project and the open billing account.
-2. A budget alert exists on `012264-93D14B-CC1204`, scoped to this project, and its name and
+2. A budget alert exists on `<billing-account-id>`, scoped to this project, and its name and
    amount are recorded in `docs/runbook.md`.
 3. `bronze.yellow_trips_all` returns 279,279,726 rows, with exactly five literal `source_year`
    values, each branch matching its shard's `numRows`.

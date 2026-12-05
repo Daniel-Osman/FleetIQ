@@ -6,7 +6,7 @@ Answers the r6 review (DeepSeek V4.1 Flash 1017): `build.ps1` given an owner, S2
 observation-only, frozen-value source pinned, the S5 seam named, budget readback filed, numbers
 printed instead of tokens, evidence landing named, storage guard assigned.
 
-Approval on record: Daniel, 2026-11-21 — project under `012264-93D14B-CC1204`, BigQuery only,
+Approval on record: Daniel, 2026-11-21 — project under `<billing-account-id>`, BigQuery only,
 budget alert, nothing billable beyond the free tier.
 
 ## Slice seam
@@ -23,7 +23,7 @@ Both run in this round, A's checks before B's first query.
    `billingEnabled: true`.
 2. **S2b** enable `bigquery.googleapis.com` if absent (`gcloud services list --enabled` first,
    pasted). Enabling is free; a job is not.
-3. **S2c** observation only, **no query**: `gcloud billing accounts describe 012264-93D14B-CC1204`
+3. **S2c** observation only, **no query**: `gcloud billing accounts describe <billing-account-id>`
    and record that it carries no usage figure. Conclusion: account-wide headroom is not
    observable without billing export; ceiling **250 GiB** project-side (D11).
 4. **S3** budget: Daniel holds `roles/billing.admin` (read back 2026-11-21). Enable

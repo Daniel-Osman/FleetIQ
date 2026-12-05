@@ -8,13 +8,12 @@ The readbacks are metadata; the two BigQuery jobs bill real bytes: S4b bills `20
 
 This section is current; the S2/S3 readbacks below are historical and unchanged.
 
-- `careful-form-434619-a3` was unlinked from billing account `012264-93D14B-CC1204`; the project
-  still exists and nothing was deleted.
+- An empty test project was unlinked from billing account `<billing-account-id>`; it still
+  exists and nothing was deleted.
 - `fleetiq-analytics-2026` was linked to the same account. `gcloud billing projects describe
   fleetiq-analytics-2026` returns `billingEnabled: true` and `billingAccountName:
-  billingAccounts/012264-93D14B-CC1204`.
-- The account is back at five linked projects: `daniel-main-project`, `n8n-projects-443701`,
-  `make-com-433122`, `fleetiq-analytics-2026`, `meal-planner-x5ppv7`.
+  billingAccounts/<billing-account-id>`.
+- The account is back at five linked projects, with `fleetiq-analytics-2026` among them.
 - `bq ls --project_id=fleetiq-analytics-2026` still returns `bench`, `bronze`, `gold`, `silver`.
 - S2's `billingEnabled: true` acceptance is now met. The sandbox's DML refusal no longer applies;
   use above the free tier can bill.
@@ -25,7 +24,7 @@ This section is current; the S2/S3 readbacks below are historical and unchanged.
   back as 5 USD, `MONTH`, filter `projects/827696433055`, thresholds 0.5 and 1.0 current-spend plus
   1.0 forecasted. The account-scoped `fleetiq-guard-account` is unchanged.
 - The create needs `CLOUDSDK_BILLING_QUOTA_PROJECT=fleetiq-analytics-2026`. gcloud's default quota
-  project `daniel-helm-gws` has the Cloud Billing Budget API disabled and fails with `SERVICE_DISABLED`;
+  project `<operator-project>` has the Cloud Billing Budget API disabled and fails with `SERVICE_DISABLED`;
   FleetIQ has it enabled. `sql/00_setup/budget.json` was never produced - `setup.ps1` creates the
   budget from flags.
 - Data Studio can now connect; no report exists.
@@ -54,7 +53,7 @@ projectId: fleetiq-analytics-2026
 ```
 
 **Readback:** the project is **ACTIVE** and **unlinked** — `billingEnabled: false`, no billing
-account attached. This is deliberate, not an oversight: the account `012264-93D14B-CC1204` is at its
+account attached. This is deliberate, not an oversight: the account `<billing-account-id>` is at its
 5-project quota (`Cloud billing quota exceeded`), and Daniel has not decided the question. Everything
 M-01 did ran in the **BigQuery sandbox**: free tier, no billing link, nothing billable. DDL and
 SELECT work; DML is refused (`DML queries are not allowed in the free tier`).
@@ -80,13 +79,13 @@ FleetIQ project. The other BigQuery services were enabled with the API and are n
 
 ## S2c — account-wide usage is not observable
 
-`gcloud billing accounts describe 012264-93D14B-CC1204`
+`gcloud billing accounts describe <billing-account-id>`
 
 ```
 currencyCode: USD
 displayName: My Main Billing Account
 masterBillingAccount: ''
-name: billingAccounts/012264-93D14B-CC1204
+name: billingAccounts/<billing-account-id>
 open: true
 parent: ''
 ```
@@ -100,11 +99,11 @@ states that blind spot on every job line.
 
 ## S3 — budget
 
-`gcloud billing budgets list --billing-account 012264-93D14B-CC1204` failed first, because gcloud
+`gcloud billing budgets list --billing-account <billing-account-id>` failed first, because gcloud
 aimed the call at its default quota project, where the API is off:
 
 ```
-ERROR: (gcloud.billing.budgets.list) [danielosman960@gmail.com] does not have permission to access billingAccounts instance [012264-93D14B-CC1204] (or it may not exist): Cloud Billing Budget API has not been used in project daniel-helm-gws before or it is disabled. ... reason: SERVICE_DISABLED
+ERROR: (gcloud.billing.budgets.list) [<operator-email>] does not have permission to access billingAccounts instance [<billing-account-id>] (or it may not exist): Cloud Billing Budget API has not been used in project <operator-project> before or it is disabled. ... reason: SERVICE_DISABLED
 ```
 
 Re-run with the quota project pointed at the FleetIQ project
@@ -119,7 +118,7 @@ budgetFilter:
   calendarPeriod: MONTH
   creditTypesTreatment: INCLUDE_ALL_CREDITS
 displayName: fleetiq-guard-account
-name: billingAccounts/012264-93D14B-CC1204/budgets/b8053b5f-c768-48d3-96c1-cec1a07c480f
+name: billingAccounts/<billing-account-id>/budgets/b8053b5f-c768-48d3-96c1-cec1a07c480f
 thresholdRules:
 - spendBasis: CURRENT_SPEND
   thresholdPercent: 0.5
@@ -133,7 +132,7 @@ thresholdRules:
 A project-scoped budget was attempted once, exactly as the plan intended:
 
 ```
-gcloud billing budgets create --billing-account=012264-93D14B-CC1204 --display-name=fleetiq-guard \
+gcloud billing budgets create --billing-account=<billing-account-id> --display-name=fleetiq-guard \
   --budget-amount=5USD --filter-projects=projects/fleetiq-analytics-2026 \
   --threshold-rule=percent=0.5 --threshold-rule=percent=1.0 --calendar-period=month
 

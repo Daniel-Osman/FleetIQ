@@ -8,7 +8,7 @@
 param(
   [ValidateSet('project','dataset','all')][string]$Phase = 'project',
   [string]$ProjectId = 'fleetiq-analytics-2026',
-  [string]$BillingAccount = '012264-93D14B-CC1204',
+  [string]$BillingAccount = '<billing-account-id>',
   [string]$Location = 'US',
   [string]$BudgetName = 'fleetiq-guard'
 )

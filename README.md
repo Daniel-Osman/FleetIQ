@@ -1,67 +1,73 @@
 # FleetIQ
 
-Enterprise-style data intelligence over NYC TLC yellow taxi trips, 2018–2022 (279,279,726 rows)
-in BigQuery. Bronze views over the public tables, silver validation with counted rejects, gold
-marts, SQL tests, and a Data Studio report whose charts each answer one stated business decision.
+NYC yellow-taxi demand and revenue over five years (2018-2022), built in BigQuery over the
+public TLC tables: 279,279,726 bronze rows, a silver layer that applies seven ordered reject
+rules and counts what it drops, and gold marts at zone, day and hour grain. Every number below
+is produced by SQL in this repo; no figure was typed in from a spreadsheet.
 
-Status: **M-01 checkpoint** — foundation only. Gold marts, benchmark and the report spec are
-planned in `tasks/plan-m02.md` and are not built.
+## Results
+
+| Figure | Value | Source |
+|---|---|---|
+| Bronze rows, 2018-2022 | 279,279,726 | `evals/cases.psd1` (`bronze_total`) |
+| Accepted trips after the reject rules | 272,085,511 | `evals/cases.psd1` (`silver_total`, `gold_trips_total`) |
+| Gross fare, accepted trips | 4,991,498,321.60 | `NOW.md`, M-03 verified block |
+| Gross fare per accepted trip | 18.35 | `site/index.html`; gross divided by trips |
+| Rejected rows, sum of the seven counters | 7,194,215 | `evals/cases.psd1` (`rejects_sum`) |
+| Zones in the dimension | 260 | `evals/cases.psd1` (`gold_zone_dim_rows`) |
+| Zone-day mart rows | 402,813 | `evals/cases.psd1` (`gold_zone_daily_rows`) |
+| Zone-hour cells populated | 42,173 of 43,680 | `docs/model/dictionary.md` (42,173); `docs/decisions.md` D32 (43,680) |
+
+Partition pruning, measured 2026-12-04 on `gold.zone_daily` against an unpartitioned twin
+(`docs/costs/benchmark.md`):
+
+- Arm B read 176,616 B for May 2019; arm A read 9,667,512 B. That is 54.7x fewer bytes.
+- Both returned the same 7,359 rows and the same fare sum, 100,750,731.24.
+- Both billed BigQuery's 10 MiB per-job minimum, so the claim is bytes processed, not money.
+
+## What is in the repo
+
+| Path | Contents |
+|---|---|
+| `sql/` | SQL layered by dataset: `bronze/`, `silver/`, `gold/`, `bench/`, plus `evals/`, `tests/`, `exports/` |
+| `evals/` | frozen counters and their manifest: the test oracle. A changed number is a spec change |
+| `scripts/` | `bq.ps1` (the capped query wrapper) and the setup, build, gate, preflight and bench runners |
+| `docs/` | data model, decisions, cost benchmark, specs, evidence captures, runbook |
+| `site/` | the static case study page and the daily extract that feeds it |
+| `notebooks/` | the BigQuery walkthrough |
 
 ## Reproduce
 
+Every query goes through `scripts/bq.ps1`, which sets `--maximum_bytes_billed`, stamps the
+submitted SQL with its path and SHA-256, writes `docs/costs/run-log.csv`, and refuses a job that
+would push the project past **250 GiB this month**.
+
 ```powershell
-./scripts/setup.ps1 -Phase dataset      # bronze, silver, gold, bench
-./scripts/build.ps1 -Phase bronze,silver
-./scripts/gate.ps1 -Phase foundation -Recompute
+./scripts/bq.ps1 guard                     # decision table, no BigQuery call
+./scripts/build.ps1 -Phase bronze,silver,gold
+./scripts/gate.ps1 -Phase foundation
 ```
 
-`setup.ps1 -Phase project` was expected to fail at the billing link while the account was at 5/5. On 2026-11-26 the slot was swapped: `careful-form-434619-a3` was unlinked, then `fleetiq-analytics-2026` was linked (D29). The project is no longer in the sandbox; DML and table persistence follow billing rules, and use above the free tier can bill. The three commands above are still the reproduce route. A project-scoped budget is now possible but has not been created, so `sql/00_setup/budget.json` remains absent; the account-level `fleetiq-guard-account` remains.
-The 60-day sandbox defaults were cleared on 2026-11-26 (D30): all four datasets and all eight live objects now report no expiration.
+Any query costs money. The 250 GiB ceiling is self-imposed and deliberately stricter than the
+free tier; it exists because a query that runs is a query that can bill. Its blind spots and
+overrides are recorded in `docs/decisions.md` (D11, D26) and `docs/runbook.md`.
 
-Every query goes through `scripts/bq.ps1`, which sets `--maximum_bytes_billed`, stamps the submitted
-SQL with the file's relative path and SHA-256 as `-- fleetiq-file:<path> sha256:<hash>` so a job
-can be proved to have run that file and not an identical file elsewhere, records the job in
-`docs/costs/run-log.csv`, and refuses a job that would push the project past 250 GiB this month -
-counting each billed byte once by excluding `SCRIPT` rollup rows.
+## Status
 
-## Layout
+The unfinished parts, stated plainly:
 
-```
-sql/bronze   views over the public tables, one literal source_year per shard
-sql/silver   the seven reject rules, the cleaned view, the counter summary
-sql/gold     empty in M-01; marts land in M-02
-sql/tests    assertions: 0 rows = pass
-evals        frozen expected values
-docs         specs, decisions, runbook, spec-derived notes
-```
+- **Pruning: measured, PASS withheld.** The arms agree and the byte difference is real. The run's
+  refusal probe was rejected before execution, so its spend is unverified; by decision D37 that
+  withholds `bench PASS`. The measurement record is the arms, and the withheld line is the record
+  (`docs/costs/benchmark.md`).
+- **Gold marts: built, UNPROVEN, no defect.** Four marts built and gated, and an independent
+  session reproduced the captures, but the plan gate was never cleared (D33), so nothing is signed
+  as plan-approved (`NOW.md`).
+- **Counts are trips.** 272,085,511 is accepted taxi trips, not riders and not unique customers.
+- **The dashboard is not built.** The Data Studio canvas was abandoned (D38); `site/` carries the
+  case study instead.
 
-## Numbers
+## Data source
 
-| Thing | Value |
-|---|---|
-| Bronze rows | 279,279,726 |
-| Silver rows | see `HISTORY.md`, frozen in `evals/cases.psd1` |
-| Rejects | seven counters, see `HISTORY.md` |
-| Owned storage | `bench.classification` only, 0.20 GiB; the rest are views or tiny tables |
-
-## Live objects
-
-Eight objects in `fleetiq-analytics-2026`, all `location=US`:
-
-| Object | Kind |
-|---|---|
-| `bronze.yellow_trips_all` | view over the five public 2018–2022 shards |
-| `silver.yellow_trips_classified` | view: the seven rules, rendered from `silver_classify_body.sql` |
-| `silver.yellow_trips_clean` | view over `silver.yellow_trips_classified` |
-| `gold.reject_summary` | table: rows rejected per rule |
-| `gold.build_facts` | table: bronze, silver and identity figures |
-| `bench.classification` | table: one pass of verdicts, 0.20 GiB |
-| `bench.rule_fixture` | table: 15 synthetic rows for the rules |
-| `bench.fixture_classified` | view: the same rule definition over the fixture |
-
-Everything else in `bench.` is temporary and dropped by its injection.
-
-Source: `bigquery-public-data.new_york_taxi_trips`. `tlc_yellow_trips_2023` exists and is empty,
-so the range stops at 2022.
-
-No push, publish or deploy. The repo has two pre-existing commits, `24227f1` and `e5a5ae2`; this session made neither.
+`bigquery-public-data.new_york_taxi_trips`, shards 2018-2022. The 2023 shard exists and is empty,
+which is why the range stops at 2022 (D3).
