@@ -42,8 +42,17 @@
   .label{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin:0 0 12px}
   h2{font-size:clamp(25px,3.2vw,31px);font-weight:600;letter-spacing:-.018em;line-height:1.22;margin:0 0 10px}
   .section-lede{max-width:66ch;margin:0;font-size:16.5px}
-  .chart{margin-top:34px}
+  .chart{margin-top:34px;position:relative}
   .chart svg{display:block;width:100%;height:auto;overflow:visible}
+  .chart:focus-visible{outline:2px solid var(--accent);outline-offset:4px}
+  .chart-tools{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;margin-top:10px}
+  .chart-tools .tool{font:inherit;font-size:12.5px;line-height:1.4;color:var(--ink);background:transparent;border:1px solid var(--line);padding:4px 10px;cursor:pointer}
+  .chart-tools .tool:hover{border-color:var(--muted)}
+  .chart-tools .tool:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  .chart-tools .tool:disabled{color:var(--muted);opacity:.55;cursor:default}
+  .chart-tools .window{font-size:12.5px;line-height:1.5;color:var(--muted)}
+  .chart-tip{position:absolute;z-index:2;pointer-events:none;background:#fff;border:1px solid var(--line);color:var(--ink);font-size:12px;line-height:1.35;padding:4px 8px;white-space:nowrap}
+  .visually-hidden{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
   .note{font-size:13.5px;line-height:1.6;color:var(--muted);max-width:82ch;margin:16px 0 0}
   .readout{display:flex;flex-wrap:wrap;gap:18px 44px;margin-top:22px;padding-top:16px;border-top:1px solid var(--line)}
   .readout div{font-size:12.5px;color:var(--muted);line-height:1.45}
@@ -129,7 +138,13 @@
       <p class="label">01 · Daily volume</p>
       <h2>Five years, one line</h2>
       <p class="section-lede">Every accepted trip, summed by service date. The shape is the story: a steady 2018 and 2019, a collapse in the spring of 2020, and a recovery that plateaus well below where it started.</p>
-      <div class="chart" id="chart-volume" role="img" aria-label="Daily trips from December 2017 to December 2022. Volume runs near 200,000 trips a day before a collapse in April 2020 to 4,218, followed by a partial recovery."></div>
+      <div class="chart" id="chart-volume" tabindex="0" role="group" aria-roledescription="interactive chart" aria-label="Daily trips from December 2017 to December 2022. Volume runs near 200,000 trips a day before a collapse in April 2020 to 4,218, followed by a partial recovery. Use the arrow keys to inspect each day; drag across the plot to zoom."></div>
+      <div class="chart-tools">
+        <button type="button" class="tool" data-save="volume">Save PNG</button>
+        <button type="button" class="tool" id="zoom-reset" disabled>Reset zoom</button>
+        <span class="window" id="zoom-window">Showing the full span</span>
+      </div>
+      <p class="visually-hidden" id="live-volume" aria-live="polite"></p>
       <div class="readout">
         <div><b id="ro-peak">—</b>peak day</div>
         <div><b id="ro-trough">—</b>pandemic trough, 2020</div>
@@ -142,7 +157,11 @@
       <p class="label">02 · Seasonality</p>
       <h2>The shape of a year</h2>
       <p class="section-lede">Monthly totals, one line per calendar year. The shape is not one seasonal curve: 2018 and 2019 both peak in March; 2020 peaks in January and bottoms in April; 2021 peaks in November.</p>
-      <div class="chart" id="chart-seasonality" role="img" aria-label="Monthly trip totals for 2018 through 2022, one line per year. 2018 and 2019 peak in March; 2020 peaks in January and bottoms in April; 2021 peaks in November."></div>
+      <div class="chart" id="chart-seasonality" tabindex="0" role="group" aria-roledescription="interactive chart" aria-label="Monthly trip totals for 2018 through 2022, one line per year. 2018 and 2019 peak in March; 2020 peaks in January and bottoms in April; 2021 peaks in November. Use the arrow keys to inspect a month."></div>
+      <div class="chart-tools">
+        <button type="button" class="tool" data-save="seasonality">Save PNG</button>
+      </div>
+      <p class="visually-hidden" id="live-seasonality" aria-live="polite"></p>
       <p class="note">Each line is a calendar year, labelled at its end; incomplete months are omitted, so the 2022 line ends at 30 November because 1 December is a partial day. Sums are of accepted trips.</p>
     </section>
 
@@ -150,7 +169,11 @@
       <p class="label">03 · Weekday</p>
       <h2>The week has a shape too</h2>
       <p class="section-lede">Mean trips per weekday across the whole span. Friday is the busiest day and Sunday the quietest — a 52% gap between them.</p>
-      <div class="chart" id="chart-weekday" role="img" aria-label="Bar chart of mean trips per weekday. Friday is highest at about 172,659 trips; Sunday is lowest at about 113,289."></div>
+      <div class="chart" id="chart-weekday" tabindex="0" role="group" aria-roledescription="interactive chart" aria-label="Bar chart of mean trips per weekday. Friday is highest at about 172,659 trips; Sunday is lowest at about 113,289. Use the arrow keys to inspect a weekday."></div>
+      <div class="chart-tools">
+        <button type="button" class="tool" data-save="weekday">Save PNG</button>
+      </div>
+      <p class="visually-hidden" id="live-weekday" aria-live="polite"></p>
       <p class="note">The mean is the weekday's total trips divided by the number of dates with that weekday in the span — never an average of daily averages.</p>
     </section>
 
@@ -335,7 +358,8 @@
       viewBox: "0 0 " + W + " " + height,
       role: "img",
       "aria-label": label,
-      preserveAspectRatio: "xMidYMid meet"
+      preserveAspectRatio: "xMidYMid meet",
+      "font-family": FONT
     });
     svg.style.width = "100%";
     svg.style.height = "auto";
@@ -354,19 +378,368 @@
       });
     }
   }
+  function labelShort(t) {
+    var d = new Date(t);
+    return d.getUTCDate() + " " + MONTHS[d.getUTCMonth()] + " " + String(d.getUTCFullYear()).slice(2);
+  }
+
+  /* ---- interaction layer: tooltip, keyboard, zoom, export ---- */
+  var FONT = "-apple-system,BlinkMacSystemFont,\"Segoe UI\",Inter,Roboto,Helvetica,Arial,sans-serif";
+  var charts = {};
+
+  function chartState(name) {
+    if (!charts[name]) {
+      charts[name] = {
+        name: name, sel: null, hover: false, focus: false, drag: null,
+        zoom: null, geom: null, host: null, svg: null, tip: null, live: null
+      };
+    }
+    return charts[name];
+  }
+
+  function ensureTip(st, host) {
+    var tip = host.querySelector(".chart-tip");
+    if (!tip) {
+      tip = document.createElement("div");
+      tip.className = "chart-tip";
+      tip.hidden = true;
+      host.appendChild(tip);
+    }
+    st.tip = tip;
+    st.live = document.getElementById("live-" + st.name);
+    return tip;
+  }
+
+  function announce(st, msg) {
+    if (st.live && st.live.textContent !== msg) st.live.textContent = msg;
+  }
+
+  function hideTip(st) {
+    if (st.tip) st.tip.hidden = true;
+  }
+
+  function placeTip(st, x, y, str) {
+    if (!st.tip || !st.svg) return;
+    var sr = st.svg.getBoundingClientRect();
+    var hr = st.host.getBoundingClientRect();
+    if (!sr.width) return;
+    var sc = sr.width / st.geom.W;
+    var cx = sr.left - hr.left + x * sc;
+    var cy = sr.top - hr.top + y * sc;
+    st.tip.textContent = str;
+    st.tip.hidden = false;
+    var tw = st.tip.offsetWidth, th = st.tip.offsetHeight;
+    var left = Math.max(4, Math.min(cx - tw / 2, hr.width - tw - 4));
+    var top = cy - th - 12;
+    if (top < 4) top = cy + 14;
+    st.tip.style.left = left + "px";
+    st.tip.style.top = top + "px";
+  }
+
+  function renderSel(st) {
+    var g = st.geom, idx, p;
+    if (!g) return;
+    /* display-only clamp: never writes state, so it cannot outrun an announcement */
+    idx = st.sel;
+    if (idx != null && idx > g.points.length - 1) idx = g.points.length - 1;
+    if (idx != null && idx < 0) idx = 0;
+    p = idx == null ? null : g.points[idx];
+    if (g.guide) g.guide.setAttribute("visibility", p ? "visible" : "hidden");
+    if (g.halo) g.halo.setAttribute("visibility", p ? "visible" : "hidden");
+    if (!p) { hideTip(st); return; }
+    if (g.guide) {
+      g.guide.setAttribute("x1", p.x.toFixed(1));
+      g.guide.setAttribute("x2", p.x.toFixed(1));
+    }
+    if (g.halo) {
+      if (p.rect) {
+        g.halo.setAttribute("x", (p.rect.x - 2).toFixed(1));
+        g.halo.setAttribute("y", (p.rect.y - 2).toFixed(1));
+        g.halo.setAttribute("width", (p.rect.w + 4).toFixed(1));
+        g.halo.setAttribute("height", (p.rect.h + 4).toFixed(1));
+      } else {
+        g.halo.setAttribute("cx", p.x.toFixed(1));
+        g.halo.setAttribute("cy", p.y.toFixed(1));
+        if (p.color) g.halo.setAttribute("stroke", p.color);
+      }
+    }
+    placeTip(st, p.x, p.y, p.label + " · " + p.value);
+  }
+
+  function windowText(st) {
+    if (st.name === "volume") {
+      if (st.zoom) {
+        var lo = st.zoom[0], hi = st.zoom[1], n = hi - lo + 1;
+        return "Showing " + labelDate(days[lo].t) + " to " + labelDate(days[hi].t) + ", " + fmt0.format(n) + (n === 1 ? " day" : " days");
+      }
+      return "Showing all " + fmt0.format(days.length) + " days, " + labelDate(days[0].t) + " to " + labelDate(days[days.length - 1].t);
+    }
+    if (st.name === "seasonality") return "All months, 2018 to 2022";
+    return "All weekdays, Monday to Sunday";
+  }
+
+  function selectionText(st) {
+    var p = st.geom && st.sel != null ? st.geom.points[st.sel] : null;
+    return p ? p.label + ", " + p.value : windowText(st);
+  }
+
+  /* the only writer of st.sel; redraws and announces in one place */
+  function setSelection(st, idx, source) {
+    var g = st.geom, next = idx;
+    if (next != null) {
+      if (!g || !g.points.length) next = null;
+      else next = Math.max(0, Math.min(g.points.length - 1, Math.round(next)));
+    }
+    if (st.sel !== next) {
+      st.sel = next;
+      announce(st, selectionText(st));
+    }
+    renderSel(st);
+  }
+
+  /* the only writer of st.zoom; a domain change always announces its window */
+  function setDomain(st, range) {
+    st.zoom = range ? [range[0], range[1]] : null;
+    setSelection(st, null, "domain");
+    chartVolume();
+    announce(st, windowText(st));
+  }
+
+  function nearestPoint(st, clientX, clientY, maxDist) {
+    var g = st.geom, rect, sc, x, y, best, bd, i, p, dx, dy, d;
+    if (!g || !st.svg) return -1;
+    rect = st.svg.getBoundingClientRect();
+    if (!rect.width) return -1;
+    sc = rect.width / g.W;
+    x = (clientX - rect.left) / sc;
+    y = (clientY - rect.top) / sc;
+    if (x < g.P.l - 12 || x > g.W - g.P.r + 12) return -1;
+    best = -1;
+    bd = maxDist * maxDist;
+    for (i = 0; i < g.points.length; i++) {
+      p = g.points[i];
+      dx = p.x - x;
+      dy = (p.hy != null ? p.hy : p.y) - y;
+      d = dx * dx + dy * dy;
+      if (d < bd) { bd = d; best = i; }
+    }
+    return best;
+  }
+
+  function chartKey(st, e) {
+    var g = st.geom, n, i;
+    if (!g || !g.points.length) return;
+    n = g.points.length;
+    i = st.sel;
+    if (e.key === "Escape") {
+      setSelection(st, null, "key");
+      e.preventDefault();
+      return;
+    }
+    if (e.key === "ArrowRight" || e.key === "ArrowDown") {
+      i = (i == null ? -1 : i) + 1;
+    } else if (e.key === "ArrowLeft" || e.key === "ArrowUp") {
+      i = (i == null ? n : i) - 1;
+    } else if (e.key === "Home") {
+      i = 0;
+    } else if (e.key === "End") {
+      i = n - 1;
+    } else {
+      return;
+    }
+    e.preventDefault();
+    setSelection(st, i, "key");
+  }
+
+  function volX(st, clientX) {
+    var g = st.geom, rect = st.svg.getBoundingClientRect();
+    var x = (clientX - rect.left) * (g.W / rect.width);
+    var f = (x - g.P.l) / (g.W - g.P.l - g.P.r);
+    return { x: x, f: f < 0 ? 0 : f > 1 ? 1 : f };
+  }
+
+  function volDown(st, e) {
+    var g = st.geom, m;
+    if (!g || e.button !== 0) return;
+    m = volX(st, e.clientX);
+    if (m.x < g.P.l - 4 || m.x > g.W - g.P.r + 4) return;
+    st.drag = { start: m.x, moved: false };
+    try { st.host.setPointerCapture(e.pointerId); } catch (err) {}
+  }
+
+  function volDrag(st, e) {
+    var g = st.geom, d = st.drag, m, a, b;
+    if (!g || !d) return;
+    m = volX(st, e.clientX);
+    a = Math.max(g.P.l, Math.min(d.start, m.x));
+    b = Math.min(g.W - g.P.r, Math.max(d.start, m.x));
+    if (Math.abs(m.x - d.start) > 6) d.moved = true;
+    if (!d.moved) return;
+    g.brush.setAttribute("x", a.toFixed(1));
+    g.brush.setAttribute("width", Math.max(0, b - a).toFixed(1));
+    g.brush.setAttribute("visibility", "visible");
+    hideTip(st);
+  }
+
+  function volUp(st, e) {
+    var g = st.geom, d = st.drag, m, a, b, lo, hi, span;
+    if (!g || !d) return;
+    st.drag = null;
+    try { st.host.releasePointerCapture(e.pointerId); } catch (err) {}
+    g.brush.setAttribute("visibility", "hidden");
+    if (!d.moved) { renderSel(st); return; }
+    m = volX(st, e.clientX);
+    a = Math.min(d.start, m.x);
+    b = Math.max(d.start, m.x);
+    if (b - a < 8) { renderSel(st); return; }
+    span = g.hi - g.lo;
+    lo = g.lo + Math.round(((a - g.P.l) / (g.W - g.P.l - g.P.r)) * span);
+    hi = g.lo + Math.round(((b - g.P.l) / (g.W - g.P.l - g.P.r)) * span);
+    lo = Math.max(g.lo, Math.min(lo, g.hi));
+    hi = Math.max(g.lo, Math.min(hi, g.hi));
+    if (hi - lo + 1 < 7) { renderSel(st); return; }
+    setDomain(st, [lo, hi]);
+  }
+
+  function chartMove(st, e) {
+    var g = st.geom, i, m;
+    if (st.drag) { volDrag(st, e); return; }
+    if (!g || !g.points.length) return;
+    if (st.name === "volume") {
+      m = volX(st, e.clientX);
+      if (m.x < g.P.l - 4 || m.x > g.W - g.P.r + 4) {
+        setSelection(st, null, "pointer");
+        return;
+      }
+      i = Math.round(m.f * (g.points.length - 1));
+    } else {
+      i = nearestPoint(st, e.clientX, e.clientY, st.name === "weekday" ? 140 : 46);
+    }
+    if (i < 0) {
+      setSelection(st, null, "pointer");
+      return;
+    }
+    st.hover = true;
+    setSelection(st, i, "pointer");
+  }
+
+  function updateZoomNote(st) {
+    var note = document.getElementById("zoom-window");
+    var btn = document.getElementById("zoom-reset");
+    if (note) {
+      if (st.zoom) note.textContent = "Showing " + labelDate(days[st.zoom[0]].t) + " – " + labelDate(days[st.zoom[1]].t);
+      else note.textContent = "Showing the full span, " + labelDate(days[0].t) + " – " + labelDate(days[days.length - 1].t);
+    }
+    if (btn) btn.disabled = !st.zoom;
+  }
+
+  function savePng(svg, file) {
+    if (!svg) return;
+    var rect = svg.getBoundingClientRect();
+    var W = Math.max(1, Math.round(rect.width));
+    var H = Math.max(1, Math.round(rect.height));
+    var clone = svg.cloneNode(true);
+    clone.setAttribute("xmlns", NS);
+    clone.setAttribute("width", W);
+    clone.setAttribute("height", H);
+    var style = document.createElementNS(NS, "style");
+    style.textContent = "text{font-family:" + FONT + "}";
+    var bg = el("rect", { x: 0, y: 0, width: W, height: H, fill: "#FBFBFD" });
+    clone.insertBefore(bg, clone.firstChild);
+    clone.insertBefore(style, clone.firstChild);
+    var xml = new XMLSerializer().serializeToString(clone);
+    var url = URL.createObjectURL(new Blob([xml], { type: "image/svg+xml;charset=utf-8" }));
+    var img = new Image();
+    img.onload = function () {
+      var scale = 2, canvas = document.createElement("canvas");
+      canvas.width = W * scale;
+      canvas.height = H * scale;
+      var ctx = canvas.getContext("2d");
+      ctx.fillStyle = "#FBFBFD";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+      URL.revokeObjectURL(url);
+      canvas.toBlob(function (blob) {
+        if (!blob) return;
+        var a = document.createElement("a");
+        var obj = URL.createObjectURL(blob);
+        a.href = obj;
+        a.download = file;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(function () { URL.revokeObjectURL(obj); }, 1500);
+      }, "image/png");
+    };
+    img.onerror = function () { URL.revokeObjectURL(url); };
+    img.src = url;
+  }
+
+  function bindCharts() {
+    var names = ["volume", "seasonality", "weekday"];
+    function bindOne(name) {
+      var host = document.getElementById("chart-" + name);
+      var st;
+      if (!host) return;
+      st = chartState(name);
+      st.host = host;
+      host.addEventListener("keydown", function (e) { chartKey(st, e); });
+      host.addEventListener("focus", function () { st.focus = true; });
+      host.addEventListener("blur", function () {
+        st.focus = false;
+        if (!st.drag) setSelection(st, null, "blur");
+      });
+      host.addEventListener("pointermove", function (e) { chartMove(st, e); });
+      host.addEventListener("pointerleave", function () {
+        if (!st.drag && !st.focus) setSelection(st, null, "pointer");
+      });
+      if (name === "volume") {
+        host.addEventListener("pointerdown", function (e) { volDown(st, e); });
+        host.addEventListener("pointerup", function (e) { volUp(st, e); });
+        host.addEventListener("pointercancel", function () {
+          if (!st.drag) return;
+          st.drag = null;
+          if (st.geom && st.geom.brush) st.geom.brush.setAttribute("visibility", "hidden");
+        });
+      }
+    }
+    for (var n = 0; n < names.length; n++) bindOne(names[n]);
+    var save = document.querySelectorAll("button[data-save]");
+    for (var b = 0; b < save.length; b++) {
+      save[b].addEventListener("click", function () {
+        var name = this.getAttribute("data-save");
+        var host = document.getElementById("chart-" + name);
+        var svg = host ? host.querySelector("svg") : null;
+        if (svg) savePng(svg, "fleetiq-" + name + ".png");
+      });
+    }
+    var reset = document.getElementById("zoom-reset");
+    if (reset) reset.addEventListener("click", function () {
+      setDomain(chartState("volume"), null);
+    });
+  }
 
   /* ---- chart 1: daily volume ---- */
   function chartVolume() {
     var host = document.getElementById("chart-volume");
     if (!host) return;
+    var st = chartState("volume");
+    st.host = host;
     var W = Math.max(300, Math.round(host.clientWidth || 1040));
     var mobile = W < 600;
     var H = mobile ? 250 : 360;
     var P = { l: mobile ? 44 : 58, r: mobile ? 14 : 22, t: 34, b: mobile ? 26 : 32 };
     var c = newChart(host, H, P, "Daily trips, December 2017 to December 2022, with the April 2020 collapse and the November 2022 recovery marked.");
     var svg = c.svg;
-    var x0 = days[0].t, x1 = days[days.length - 1].t;
-    var maxV = peak.trips;
+    st.svg = svg;
+    var lo = st.zoom ? st.zoom[0] : 0;
+    var hi = st.zoom ? st.zoom[1] : days.length - 1;
+    lo = Math.max(0, Math.min(lo, days.length - 1));
+    hi = Math.max(lo, Math.min(hi, days.length - 1));
+    var x0 = days[lo].t, x1 = days[hi].t;
+    if (x1 <= x0) x1 = x0 + MS;
+    var maxV = 0;
+    for (var z = lo; z <= hi; z++) if (days[z].trips > maxV) maxV = days[z].trips;
     var sc = niceScale(maxV, 5);
     var top = sc.top, step = sc.step;
     var X = function (t) { return P.l + ((t - x0) / (x1 - x0)) * (W - P.l - P.r); };
@@ -375,9 +748,9 @@
     gridY(svg, W, P, H, top, step, Y);
 
     var pts = "", area = "M" + X(x0).toFixed(1) + " " + Y(0).toFixed(1);
-    for (var j = 0; j < days.length; j++) {
+    for (var j = lo; j <= hi; j++) {
       var px = X(days[j].t).toFixed(1), py = Y(days[j].trips).toFixed(1);
-      pts += (j === 0 ? "M" : "L") + px + " " + py;
+      pts += (j === lo ? "M" : "L") + px + " " + py;
       area += "L" + px + " " + py;
     }
     area += "L" + X(x1).toFixed(1) + " " + Y(0).toFixed(1) + "Z";
@@ -387,34 +760,76 @@
       "stroke-linejoin": "round", "stroke-linecap": "round"
     }));
 
-    var years = [2018, 2019, 2020, 2021, 2022];
+    var years = [2018, 2019, 2020, 2021, 2022], ticks = 0;
     for (j = 0; j < years.length; j++) {
+      var yt = Date.UTC(years[j], 0, 1);
+      if (yt < x0 || yt > x1) continue;
       if (mobile && years[j] % 2 === 1) continue;
-      var tx = X(Date.UTC(years[j], 0, 1));
-      text(svg, tx, H - 8, String(years[j]), { "text-anchor": "middle", "font-size": 11, fill: "#5B6472" });
+      text(svg, X(yt), H - 8, String(years[j]), { "text-anchor": "middle", "font-size": 11, fill: "#5B6472" });
+      ticks++;
+    }
+    if (!ticks) {
+      text(svg, X(x0), H - 8, labelShort(x0), { "text-anchor": "start", "font-size": 11, fill: "#5B6472" });
+      text(svg, X(x1), H - 8, labelShort(x1), { "text-anchor": "end", "font-size": 11, fill: "#5B6472" });
     }
 
-    /* trough annotation */
-    var tx2 = X(trough.t), ty2 = Y(trough.trips);
-    svg.appendChild(el("circle", { cx: tx2, cy: ty2, r: 3.2, fill: "#D97706" }));
-    svg.appendChild(el("line", {
-      x1: tx2, x2: tx2, y1: ty2 - 5, y2: ty2 - 14,
-      stroke: "#D97706", "stroke-width": 1, "shape-rendering": "crispEdges"
-    }));
-    var tLabX = Math.min(tx2 + 8, W - P.r - 74);
-    text(svg, tLabX, ty2 - 24, labelDate(trough.t), { "font-size": 11, "font-weight": 600, fill: "#D97706" });
-    text(svg, tLabX, ty2 - 8, fmt0.format(trough.trips) + " trips", { "font-size": 11, fill: "#5B6472" });
+    /* trough annotation, only while it is in the visible window */
+    if (trough.t >= x0 && trough.t <= x1) {
+      var tx2 = X(trough.t), ty2 = Y(trough.trips);
+      svg.appendChild(el("circle", { cx: tx2, cy: ty2, r: 3.2, fill: "#D97706" }));
+      svg.appendChild(el("line", {
+        x1: tx2, x2: tx2, y1: ty2 - 5, y2: ty2 - 14,
+        stroke: "#D97706", "stroke-width": 1, "shape-rendering": "crispEdges"
+      }));
+      var tLabX = Math.min(tx2 + 8, W - P.r - 74);
+      text(svg, tLabX, ty2 - 24, labelDate(trough.t), { "font-size": 11, "font-weight": 600, fill: "#D97706" });
+      text(svg, tLabX, ty2 - 8, fmt0.format(trough.trips) + " trips", { "font-size": 11, fill: "#5B6472" });
+    }
 
-    /* recovery annotation */
+    /* recovery annotation, clipped to the visible window */
     var rStart = Date.UTC(2022, 10, 1), rEnd = Date.UTC(2022, 11, 1);
-    var ry = Y(nov22);
-    svg.appendChild(el("line", {
-      x1: X(rStart), x2: X(rEnd), y1: ry, y2: ry,
-      stroke: "#0F9D58", "stroke-width": 1.25, "stroke-dasharray": "4 3"
-    }));
-    text(svg, W - P.r, ry - 10, "Nov 2022 avg · " + fmt0.format(Math.round(nov22)), {
-      "text-anchor": "end", "font-size": 11, "font-weight": 600, fill: "#0F9D58"
+    if (rEnd >= x0 && rStart <= x1) {
+      var ry = Y(nov22);
+      svg.appendChild(el("line", {
+        x1: X(Math.max(rStart, x0)), x2: X(Math.min(rEnd, x1)), y1: ry, y2: ry,
+        stroke: "#0F9D58", "stroke-width": 1.25, "stroke-dasharray": "4 3"
+      }));
+      text(svg, W - P.r, ry - 10, "Nov 2022 avg · " + fmt0.format(Math.round(nov22)), {
+        "text-anchor": "end", "font-size": 11, "font-weight": 600, fill: "#0F9D58"
+      });
+    }
+
+    var points = [];
+    for (j = lo; j <= hi; j++) {
+      points.push({
+        x: X(days[j].t), y: Y(days[j].trips),
+        label: labelDate(days[j].t),
+        value: fmt0.format(days[j].trips) + " trips"
+      });
+    }
+    var brush = el("rect", {
+      x: P.l, y: P.t, width: 0, height: H - P.t - P.b,
+      fill: "#2563EB", "fill-opacity": "0.10",
+      stroke: "#2563EB", "stroke-opacity": "0.45", "stroke-width": 1,
+      visibility: "hidden"
     });
+    var guide = el("line", {
+      x1: P.l, x2: P.l, y1: P.t, y2: H - P.b,
+      stroke: "#0B1220", "stroke-width": 1, "stroke-dasharray": "3 3",
+      "stroke-opacity": "0.35", "shape-rendering": "crispEdges", visibility: "hidden"
+    });
+    var dot = el("circle", {
+      cx: P.l, cy: P.t, r: 3.4, fill: "#2563EB",
+      stroke: "#fff", "stroke-width": 1.25, visibility: "hidden"
+    });
+    svg.appendChild(brush);
+    svg.appendChild(guide);
+    svg.appendChild(dot);
+
+    st.geom = { W: W, H: H, P: P, points: points, guide: guide, halo: dot, brush: brush, lo: lo, hi: hi };
+    ensureTip(st, host);
+    updateZoomNote(st);
+    renderSel(st);
 
     var pEl = document.getElementById("ro-peak");
     if (pEl) pEl.textContent = labelDate(peak.t) + " · " + fmt0.format(peak.trips);
@@ -428,12 +843,15 @@
   function chartSeasonality() {
     var host = document.getElementById("chart-seasonality");
     if (!host) return;
+    var st = chartState("seasonality");
+    st.host = host;
     var W = Math.max(300, Math.round(host.clientWidth || 1040));
     var mobile = W < 600;
     var H = mobile ? 260 : 350;
     var P = { l: mobile ? 44 : 56, r: mobile ? 40 : 52, t: 22, b: mobile ? 26 : 32 };
     var c = newChart(host, H, P, "Monthly trip totals for 2018 through 2022, one line per year.");
     var svg = c.svg;
+    st.svg = svg;
     var years = [2018, 2019, 2020, 2021, 2022];
     var colors = { 2018: "#C6CBD4", 2019: "#0B1220", 2020: "#D97706", 2021: "#2563EB", 2022: "#5B6472" };
     function completeTotal(yr, mo) {
@@ -462,6 +880,7 @@
     }
 
     var labels = [];
+    var points = [];
     for (y = 0; y < years.length; y++) {
       var yr = years[y], path = "", started = false, lastX = 0, lastY = 0;
       for (m = 1; m <= 12; m++) {
@@ -471,6 +890,11 @@
         path += (started ? "L" : "M") + px.toFixed(1) + " " + py.toFixed(1);
         started = true;
         lastX = px; lastY = py;
+        points.push({
+          x: px, y: py, color: colors[yr],
+          label: MONTHS[m - 1] + " " + yr,
+          value: fmt0.format(mm) + " trips"
+        });
       }
       svg.appendChild(el("path", {
         d: path, fill: "none", stroke: colors[yr],
@@ -491,18 +915,30 @@
         "font-size": mobile ? 10 : 11, "font-weight": 600, fill: labels[y].color
       });
     }
+
+    var halo = el("circle", {
+      cx: 0, cy: 0, r: 4, fill: "#FFFFFF", stroke: "#0B1220",
+      "stroke-width": 2, visibility: "hidden"
+    });
+    svg.appendChild(halo);
+    st.geom = { W: W, H: H, P: P, points: points, guide: null, halo: halo };
+    ensureTip(st, host);
+    renderSel(st);
   }
 
   /* ---- chart 3: weekday means ---- */
   function chartWeekday() {
     var host = document.getElementById("chart-weekday");
     if (!host) return;
+    var st = chartState("weekday");
+    st.host = host;
     var W = Math.max(300, Math.round(host.clientWidth || 1040));
     var mobile = W < 600;
     var H = mobile ? 240 : 320;
     var P = { l: mobile ? 44 : 56, r: mobile ? 10 : 18, t: 26, b: mobile ? 26 : 32 };
     var c = newChart(host, H, P, "Mean trips per weekday, Monday through Sunday. Friday is highest and Sunday lowest.");
     var svg = c.svg;
+    st.svg = svg;
     var order = [1, 2, 3, 4, 5, 6, 0];
     var names = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
     var maxV = 0;
@@ -516,6 +952,7 @@
     var innerW = W - P.l - P.r;
     var colW = innerW / 7;
     var barW = Math.min(mobile ? 30 : 54, colW * 0.52);
+    var points = [];
     for (j = 0; j < order.length; j++) {
       var wd = order[j];
       var mean = weekdayMean[wd];
@@ -527,6 +964,12 @@
         width: barW.toFixed(1), height: Math.max(1, h).toFixed(1),
         fill: "#2563EB"
       }));
+      points.push({
+        x: cx, y: by, hy: by + Math.min(Math.max(1, h), 90) / 2,
+        rect: { x: cx - barW / 2, y: by, w: barW, h: Math.max(1, h) },
+        label: names[j],
+        value: fmt0.format(Math.round(mean)) + " mean trips"
+      });
       text(svg, cx, by - 7, fmt0.format(Math.round(mean)), {
         "text-anchor": "middle", "font-size": mobile ? 9.5 : 11, "font-weight": 600,
         fill: "#0B1220"
@@ -536,6 +979,15 @@
         fill: "#5B6472"
       });
     }
+
+    var halo = el("rect", {
+      x: 0, y: 0, width: 0, height: 0, fill: "none",
+      stroke: "#0B1220", "stroke-width": 1.25, visibility: "hidden"
+    });
+    svg.appendChild(halo);
+    st.geom = { W: W, H: H, P: P, points: points, guide: null, halo: halo };
+    ensureTip(st, host);
+    renderSel(st);
   }
 
   function render() {
@@ -543,6 +995,8 @@
     chartSeasonality();
     chartWeekday();
   }
+
+  bindCharts();
 
   var lastW = window.innerWidth;
   var timer = null;
