@@ -84,7 +84,7 @@ function Get-RelLabel([string]$path) {
   return ([IO.Path]::GetRelativePath($root, (Resolve-Path $path).Path) -replace '\\', '/')
 }
 
-function Invoke-Capped([string[]]$cliArgs, [int]$gib) { return & $bq @cliArgs -MaxGiB $gib }
+function Invoke-Capped([string[]]$cliArgs, [double]$gib) { return & $bq @cliArgs -MaxGiB $gib }
 
 $scriptFiles = @('scripts/bq.ps1', 'scripts/bench.ps1', 'scripts/gate.ps1', 'scripts/build.ps1', 'scripts/preflight.ps1', 'scripts/guard-attack.ps1')
 
@@ -130,8 +130,8 @@ $evidDir = Join-Path $root 'docs/evidence'
 New-Item -ItemType Directory -Force -Path $evidDir | Out-Null
 Set-Content -Path (Join-Path $evidDir 'sql-manifest.txt') -Value ($stackStart.lines + "manifest_sha256=$($stackStart.sqlHash)") -Encoding utf8
 
-function Invoke-Executed([string[]]$cliArgs, [int]$gib, [string]$name, [string]$path, [switch]$NoCache) {
-  $script:executions.Add(@{ name = $name; label = (Get-RelLabel $path); hash = (Get-SqlHash $path); cap = [int64]$gib * 1GB })
+function Invoke-Executed([string[]]$cliArgs, [double]$gib, [string]$name, [string]$path, [switch]$NoCache) {
+  $script:executions.Add(@{ name = $name; label = (Get-RelLabel $path); hash = (Get-SqlHash $path); cap = [int64][Math]::Floor([double]$gib * 1GB) })
   if ($NoCache) { return & $bq @cliArgs -MaxGiB $gib -NoCache }
   return & $bq @cliArgs -MaxGiB $gib
 }

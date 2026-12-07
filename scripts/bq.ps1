@@ -27,13 +27,23 @@
   is written empty and printed as `unknown`, never as 0. `-LogPath` exists so the guard attack can
   use a throwaway ledger.
 
-  Cap: one value, resolved once. `-MaxGiB n` is the legacy surface and keeps its meaning
-  (`-MaxGiB 0` is no limit to BigQuery). `-MaxBytes n` is the byte-level surface, for caps a
-  whole GiB cannot express (B1, tasks/plan-m02b.md), and takes a positive count: an explicit
-  `0` or a negative refuses. Only the absent flag falls back to the default, still 1 GiB. Both
-  flags on one call refuses. The guard decision, the submitted `--maximum_bytes_billed`, the
-  ledger's cap_bytes and every message read that one resolved value, so the job and the record
-  cannot disagree (D25).
+  Cap: one value, resolved once. `-MaxGiB n` takes a double and keeps its legacy meaning
+  (`-MaxGiB 0` is no limit to BigQuery), but a fraction is honoured: `-MaxGiB 0.0625` is
+  exactly 67,108,864 B. A positive value whose byte equivalent floors below one byte refuses
+  instead of becoming 0. `-MaxBytes n` is the byte-level surface, for caps a whole GiB cannot
+  express (B1, tasks/plan-m02b.md), and takes a positive count: an explicit `0` or a negative
+  refuses. Only the absent flag falls back to the default, still 1 GiB. Both flags on one call
+  refuses. The guard decision, the submitted `--maximum_bytes_billed`, the ledger's cap_bytes
+  and every message read that one resolved value, so the job and the record cannot disagree
+  (D25).
+
+  Rows: `bq query` prints at most 100 rows unless `--max_rows` is passed, and it truncates
+  silently - no marker, no warning, exit 0. Every query here gets the same explicit
+  `--max_rows=10000`: the guard's metadata read and the payload call. 10,000 is 5.6x the largest
+  legitimate result in this repo (exec.json, 1,797 rows) and the smallest round ceiling that
+  covers it with room for a wider export; the default 100 cut the 126-row forecast extract to
+  100 with no error (D44). A legitimate result above 10,000 rows is a query defect, not a reason
+  to raise the number quietly: raise it here, with the reason recorded.
 
   Usage:
     ./scripts/bq.ps1 q "SELECT 1 AS ok"
@@ -45,7 +55,7 @@
 param(
   [Parameter(Position=0)][ValidateSet('q','run','guard')][string]$Mode = 'q',
   [Parameter(Position=1)][string]$Sql,
-  [int]$MaxGiB = 1,
+  [double]$MaxGiB = 1,
   [int64]$MaxBytes = 0,
   [switch]$NoCache,
   [string]$LogPath = ''
@@ -87,9 +97,12 @@ function Resolve-BqCap {
   # The one place the cap is decided. Returns @{ ok = $true; bytes; from = 'gib'|'bytes'; gib }
   # or @{ ok = $false; reason }. Both flags refuses: two caps would let the ledger, the guard
   # and the submitted maximumBytesBilled disagree, which is exactly what D25 forbids.
-  # -MaxBytes is a positive count. An explicit 0 or a negative refuses; only the absent flag
-  # leaves the legacy 1 GiB default in place (tasks/plan-m02b.md, Cap plumbing).
-  param([bool]$GiBGiven, [int64]$GiB, [bool]$BytesGiven, [int64]$Bytes)
+  # -MaxGiB is a double: [Math]::Floor converts it once, so a fractional cap cannot truncate to
+  # zero through an [int] parameter. An explicit 0 keeps the legacy no-limit meaning; a positive
+  # value below one byte refuses, because a cap that cannot buy one byte is not a cap. -MaxBytes
+  # is a positive count. An explicit 0 or a negative refuses; only the absent flag leaves the
+  # legacy 1 GiB default in place (tasks/plan-m02b.md, Cap plumbing).
+  param([bool]$GiBGiven, [double]$GiB, [bool]$BytesGiven, [int64]$Bytes)
   if ($GiBGiven -and $BytesGiven) {
     return @{ ok = $false; reason = '-MaxGiB and -MaxBytes are mutually exclusive; pass one, not both.' }
   }
@@ -98,7 +111,14 @@ function Resolve-BqCap {
     if ($Bytes -eq 0) { return @{ ok = $false; reason = '-MaxBytes must be a positive integer; omit it for the 1 GiB default.' } }
     return @{ ok = $true; bytes = [int64]$Bytes; from = 'bytes' }
   }
-  return @{ ok = $true; bytes = ([int64]$GiB * 1GB); gib = [int64]$GiB; from = 'gib' }
+  if ($GiB -lt 0) {
+    return @{ ok = $false; reason = "-MaxGiB must not be negative: $GiB. Use -MaxGiB 0 only for an explicit no-limit cap." }
+  }
+  $gibBytes = [int64][Math]::Floor([double]$GiB * 1GB)
+  if ($GiB -gt 0 -and $gibBytes -lt 1) {
+    return @{ ok = $false; reason = "-MaxGiB $GiB is below one byte; use -MaxBytes for a cap that small." }
+  }
+  return @{ ok = $true; bytes = $gibBytes; gib = [double]$GiB; from = 'gib' }
 }
 
 function Format-Cap($cap) {
@@ -107,7 +127,7 @@ function Format-Cap($cap) {
   if ($cap.from -eq 'bytes') {
     return [string]::Format([Globalization.CultureInfo]::InvariantCulture, '{0:N0} B', $cap.bytes)
   }
-  return [string]::Format([Globalization.CultureInfo]::InvariantCulture, '{0:N0} GiB', $cap.gib)
+  return [string]::Format([Globalization.CultureInfo]::InvariantCulture, '{0:0.######} GiB', [double]$cap.gib)
 }
 
 function Initialize-Ledger {
@@ -285,6 +305,18 @@ if ($Mode -eq 'guard') {
   Show-Cap 'cap message in bytes' { (Format-Cap (Resolve-BqCap -GiBGiven $false -GiB 1 -BytesGiven $true -Bytes 1048576)) -eq '1,048,576 B' } $true
   Show-Cap 'cap message in GiB'   { (Format-Cap (Resolve-BqCap -GiBGiven $true -GiB 60 -BytesGiven $false -Bytes 0)) -eq '60 GiB' } $true
 
+  Show-Cap 'cap -MaxGiB 0.0625 resolves exactly 67108864 B' {
+    $r = Resolve-BqCap -GiBGiven $true -GiB 0.0625 -BytesGiven $false -Bytes 0
+    $r.ok -and $r.from -eq 'gib' -and $r.bytes -eq [int64]67108864 -and $r.gib -eq 0.0625
+  } $true
+  Show-Cap 'cap -MaxGiB below one byte refuses, never zeroes' {
+    -not (Resolve-BqCap -GiBGiven $true -GiB 0.0000000001 -BytesGiven $false -Bytes 0).ok
+  } $true
+  Show-Cap 'cap -MaxGiB negative refuses' {
+    -not (Resolve-BqCap -GiBGiven $true -GiB -0.5 -BytesGiven $false -Bytes 0).ok
+  } $true
+  Show-Cap 'cap message in fractional GiB' { (Format-Cap (Resolve-BqCap -GiBGiven $true -GiB 0.0625 -BytesGiven $false -Bytes 0)) -eq '0.0625 GiB' } $true
+
   if ($script:fails -gt 0) { Write-Host "guard self-test FAIL ($script:fails)" -ForegroundColor Red; exit 1 }
   Write-Host 'guard self-test OK'
   exit 0
@@ -320,7 +352,7 @@ $mtdSql = "SELECT CAST(IFNULL(SUM(total_bytes_billed), 0) AS STRING) AS used FRO
 # path, so it carries the same marker with the literal path `inline` — every submitted SQL carries
 # a marker; only the path is unusual.
 $mtdMarker = "-- fleetiq-file:inline sha256:$(Get-TextHash $mtdSql)"
-$mtdOut = ("$mtdMarker" + $nl + $mtdSql) | & bq query --use_legacy_sql=false "--job_id=$mtdJob" "--maximum_bytes_billed=$mtdCap" '--format=json' '--quiet' "--project_id=$project" 2>&1
+$mtdOut = ("$mtdMarker" + $nl + $mtdSql) | & bq query --use_legacy_sql=false "--job_id=$mtdJob" "--maximum_bytes_billed=$mtdCap" '--format=json' '--quiet' '--max_rows=10000' "--project_id=$project" 2>&1
 $mtdCode = $LASTEXITCODE
 $fee = Get-GuardFee $mtdJob
 $mtdText = (@($mtdOut) | ForEach-Object { "$_" }) -join $nl
@@ -362,7 +394,7 @@ if (-not $decision) {
 }
 
 $jobId = "fleetiq_$(Get-Date -Format 'yyyyMMdd_HHmmss')_$([guid]::NewGuid().ToString('N').Substring(0,6))"
-$cli = @('query','--use_legacy_sql=false',"--job_id=$jobId","--maximum_bytes_billed=$cap",'--format=csv','--quiet',"--project_id=$project")
+$cli = @('query','--use_legacy_sql=false',"--job_id=$jobId","--maximum_bytes_billed=$cap",'--format=csv','--quiet','--max_rows=10000',"--project_id=$project")
 if ($NoCache) { $cli += '--nouse_cache' }
 
 $sw = [System.Diagnostics.Stopwatch]::StartNew()

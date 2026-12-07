@@ -1,0 +1,5 @@
+guard job fleetiq_mtd_f148f0a7: metadata query billed 20.00 MiB of its 100 MiB cap
+guard: month-to-date billed 78.28 GiB (includes 20.00 MiB for this check)
+  snapshot only; this does not reserve capacity against concurrent jobs.
+job fleetiq_20261207_082255_b67ad7 ok  billed 50.00 MiB  elapsed 21357 ms  cap 67,108,864 B  sha256 72399e2c233b
+  guard: project-scoped; account-wide usage not observable without billing export.

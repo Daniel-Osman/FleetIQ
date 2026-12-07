@@ -1,0 +1,35 @@
+guard job fleetiq_mtd_0f8369f3: metadata query billed 20.00 MiB of its 100 MiB cap
+guard: month-to-date billed 54.55 GiB (includes 20.00 MiB for this check)
+  snapshot only; this does not reserve capacity against concurrent jobs.
+service_date,trips,weekday_median,ratio,in_eval_train,in_exp2_train,in_live_train,in_exp1_holdout,in_exp2_holdout,judged_days,flagged_days
+2020-03-21,15393,211575.5,0.072754,true,false,true,false,false,1741,29
+2020-03-22,9754,145975.0,0.06682,true,false,true,false,false,1741,29
+2020-03-23,13143,187932.0,0.069935,true,false,true,false,false,1741,29
+2020-03-24,11403,213269.0,0.053468,true,false,true,false,false,1741,29
+2020-03-25,10710,225487.5,0.047497,true,false,true,false,false,1741,29
+2020-03-26,10342,242417.0,0.042662,true,false,true,false,false,1741,29
+2020-03-27,11377,249906.5,0.045525,true,false,true,false,false,1741,29
+2020-03-28,7268,210418.5,0.034541,true,false,true,false,false,1741,29
+2020-03-29,5339,143868.0,0.03711,true,false,true,false,false,1741,29
+2020-03-30,9179,181182.5,0.050662,true,false,true,false,false,1741,29
+2020-03-31,9080,201152.5,0.04514,true,false,true,false,false,1741,29
+2020-04-01,9027,220397.5,0.040958,true,false,true,false,false,1741,29
+2020-04-02,8449,239984.0,0.035207,true,false,true,false,false,1741,29
+2020-04-03,9966,249524.0,0.03994,true,false,true,false,false,1741,29
+2020-04-04,6114,205738.5,0.029717,true,false,true,false,false,1741,29
+2020-04-05,4786,138238.0,0.034621,true,false,true,false,false,1741,29
+2020-04-06,7979,156714.5,0.050914,true,false,true,false,false,1741,29
+2020-04-07,7557,185080.0,0.040831,true,false,true,false,false,1741,29
+2020-04-08,7618,196464.0,0.038776,true,false,true,false,false,1741,29
+2020-04-09,7521,202558.5,0.03713,true,false,true,false,false,1741,29
+2020-04-10,8314,191449.5,0.043427,true,false,true,false,false,1741,29
+2020-04-11,6056,143353.0,0.042245,true,false,true,false,false,1741,29
+2020-04-12,4218,93138.5,0.045287,true,false,true,false,false,1741,29
+2020-04-13,7111,101237.0,0.070241,true,false,true,false,false,1741,29
+2020-04-14,8023,112656.5,0.071216,true,false,true,false,false,1741,29
+2020-04-15,8075,107130.5,0.075375,true,false,true,false,false,1741,29
+2020-04-16,8173,98186.5,0.08324,true,false,true,false,false,1741,29
+2022-09-18,5991,74202.5,0.080739,false,true,true,true,false,1741,29
+2022-12-01,45,127452.5,3.53E-4,false,false,true,true,true,1741,29
+job fleetiq_20261206_121658_e8ac72 ok  billed 0.00 MiB  elapsed 6573 ms  cap 50,331,648 B  sha256 13cd08fb7264
+  guard: project-scoped; account-wide usage not observable without billing export.

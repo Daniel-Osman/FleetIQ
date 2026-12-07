@@ -21,7 +21,7 @@
   service dates in both directions, so the day count comes from silver, not from the mart.
 #>
 @{
-  count = 21
+  count = 26
   cases = @(
     @{ name = 'bronze_total';   file = 'bronze_total.sql';   expected = '279279726' }
     @{ name = 'bronze_year_2018'; file = 'bronze_year_2018.sql'; expected = '102871376' }
@@ -44,5 +44,16 @@
     @{ name = 'gold_exec_daily_days';  file = 'gold_exec_daily_days.sql';  expected = '1797' }
     @{ name = 'gold_zone_daily_rows';  file = 'gold_zone_daily_rows.sql';  expected = '402813' }
     @{ name = 'gold_trips_total';      file = 'gold_trips_total.sql';      expected = '272085511' }
+    # seasonal-naive holdout MAE, frozen from job fleetiq_20261206_111141_f4d55b on 2026-12-06 (A3;
+    # ROUND(AVG(ABS(y_t - y_{t-364})), 6) over the 84 frozen holdout days). Never edited to reach green.
+    @{ name = 'forecast_baseline_mae_holdout'; file = 'forecast_baseline_mae_holdout.sql'; expected = '11958.690476' }
+    # forecast table shape and the frozen holdout window, measured from gold.forecast_daily on
+    # 2026-12-06 under A2 (98 rows, 84 eval dates) and read from A3's frozen lag (which proves the
+    # 84-day holdout). These are structural, not model accuracy: the model's MAE/MAPE/MASE move on
+    # retrain and are recorded with their job id in docs/costs/forecast.md, never frozen here.
+    @{ name = 'forecast_daily_rows';            file = 'forecast_daily_rows.sql';            expected = '98' }
+    @{ name = 'forecast_holdout_days';          file = 'forecast_holdout_days.sql';          expected = '84' }
+    @{ name = 'forecast_holdout_coverage';      file = 'forecast_holdout_coverage.sql';      expected = '0' }
+    @{ name = 'forecast_band_endpoints';        file = 'forecast_band_endpoints.sql';        expected = '0' }
   )
 }

@@ -1,0 +1,293 @@
+stack digest at gate start - 6 script(s), 80 SQL file(s), manifest sha256 b3e2b3bdda4edc5f
+  scripts/bq.ps1 2e601ab556d1d25b3402d8b4badb6902f62ede4c9d5385caac0da94b49030ea1
+  scripts/bench.ps1 40aa2b2111eb92ac5659f11afe961960d163c0eb5e8d10f02aededd1c03e1344
+  scripts/gate.ps1 70fecf56d1900def5eac12f172a8910e36a914b9650484f7d8920008ea115fde
+  scripts/build.ps1 2d3fdfdf7f384169f6b5bd1ac1301510bb3f3cbba12d77de229b9555d1187244
+  scripts/preflight.ps1 58726c5f2800e0340a80666330521a251b87e25665552dbdc440fb2e918922b7
+  scripts/guard-attack.ps1 6c6343df5f3b19cba04c5b648d05ea4b5ef05a06f3c39216364481bca7b465a0
+discovery OK — 19 tests set-equal both ways, 26 evals set-equal across case list, manifest and directory
+guard job fleetiq_mtd_f592a865: metadata query billed 20.00 MiB of its 100 MiB cap
+guard: month-to-date billed 54.57 GiB (includes 20.00 MiB for this check)
+  snapshot only; this does not reserve capacity against concurrent jobs.
+job fleetiq_20261206_121754_dff8f5 ok  billed 0.00 MiB  elapsed 5642 ms  cap 2 GiB  sha256 236db2ee2c8d
+  guard: project-scoped; account-wide usage not observable without billing export.
+test test_bronze_per_year OK
+guard job fleetiq_mtd_2bf5dda8: metadata query billed 20.00 MiB of its 100 MiB cap
+guard: month-to-date billed 54.59 GiB (includes 20.00 MiB for this check)
+  snapshot only; this does not reserve capacity against concurrent jobs.
+job fleetiq_20261206_121816_1859fc ok  billed 0.00 MiB  elapsed 5555 ms  cap 2 GiB  sha256 e1f8f769fa02
+  guard: project-scoped; account-wide usage not observable without billing export.
+test test_bronze_total OK
+guard job fleetiq_mtd_c637cbae: metadata query billed 20.00 MiB of its 100 MiB cap
+guard: month-to-date billed 54.61 GiB (includes 20.00 MiB for this check)
+  snapshot only; this does not reserve capacity against concurrent jobs.
+job fleetiq_20261206_121837_f7e6b8 ok  billed 0.00 MiB  elapsed 5301 ms  cap 2 GiB  sha256 130bc3c5c92c
+  guard: project-scoped; account-wide usage not observable without billing export.
+test test_counters_agree OK
+guard job fleetiq_mtd_452000c0: metadata query billed 20.00 MiB of its 100 MiB cap
+guard: month-to-date billed 54.63 GiB (includes 20.00 MiB for this check)
+  snapshot only; this does not reserve capacity against concurrent jobs.
+job fleetiq_20261206_121858_c9ab1f ok  billed 0.00 MiB  elapsed 5579 ms  cap 2 GiB  sha256 7d18caaa3572
+  guard: project-scoped; account-wide usage not observable without billing export.
+test test_fixture_rules OK
+guard job fleetiq_mtd_b910b4bb: metadata query billed 20.00 MiB of its 100 MiB cap
+guard: month-to-date billed 54.65 GiB (includes 20.00 MiB for this check)
+  snapshot only; this does not reserve capacity against concurrent jobs.
+job fleetiq_20261206_121920_2829d1 ok  billed 0.00 MiB  elapsed 5331 ms  cap 2 GiB  sha256 87f4bf3bb60b
+  guard: project-scoped; account-wide usage not observable without billing export.
+test test_fixture_shape OK
+guard job fleetiq_mtd_548364fd: metadata query billed 20.00 MiB of its 100 MiB cap
+guard: month-to-date billed 54.67 GiB (includes 20.00 MiB for this check)
+  snapshot only; this does not reserve capacity against concurrent jobs.
+job fleetiq_20261206_121941_f4b67f ok  billed 0.00 MiB  elapsed 5842 ms  cap 2 GiB  sha256 8811dd3dd53e
+  guard: project-scoped; account-wide usage not observable without billing export.
+test test_forecast_baseline_lag OK
+guard job fleetiq_mtd_dda321d0: metadata query billed 20.00 MiB of its 100 MiB cap
+guard: month-to-date billed 54.69 GiB (includes 20.00 MiB for this check)
+  snapshot only; this does not reserve capacity against concurrent jobs.
+job fleetiq_20261206_122003_b49535 ok  billed 0.00 MiB  elapsed 5451 ms  cap 2 GiB  sha256 440b634be744
+  guard: project-scoped; account-wide usage not observable without billing export.
+test test_forecast_calendar OK
+guard job fleetiq_mtd_3f723256: metadata query billed 20.00 MiB of its 100 MiB cap
+guard: month-to-date billed 54.71 GiB (includes 20.00 MiB for this check)
+  snapshot only; this does not reserve capacity against concurrent jobs.
+job fleetiq_20261206_122025_e121e2 ok  billed 0.00 MiB  elapsed 5268 ms  cap 2 GiB  sha256 67482f74daa7
+  guard: project-scoped; account-wide usage not observable without billing export.
+test test_forecast_metric_fixture OK
+guard job fleetiq_mtd_056bec80: metadata query billed 20.00 MiB of its 100 MiB cap
+guard: month-to-date billed 54.73 GiB (includes 20.00 MiB for this check)
+  snapshot only; this does not reserve capacity against concurrent jobs.
+job fleetiq_20261206_122047_06373a ok  billed 30.00 MiB  elapsed 7017 ms  cap 2 GiB  sha256 26b47fefb3cb
+  guard: project-scoped; account-wide usage not observable without billing export.
+test test_forecast_provenance OK
+guard job fleetiq_mtd_d0bc6d19: metadata query billed 20.00 MiB of its 100 MiB cap
+guard: month-to-date billed 54.78 GiB (includes 20.00 MiB for this check)
+  snapshot only; this does not reserve capacity against concurrent jobs.
+job fleetiq_20261206_122110_30fe55 ok  billed 0.00 MiB  elapsed 5248 ms  cap 2 GiB  sha256 b356ecd94a4e
+  guard: project-scoped; account-wide usage not observable without billing export.
+test test_forecast_values OK
+guard job fleetiq_mtd_47623610: metadata query billed 20.00 MiB of its 100 MiB cap
+guard: month-to-date billed 54.80 GiB (includes 20.00 MiB for this check)
+  snapshot only; this does not reserve capacity against concurrent jobs.
+job fleetiq_20261206_122132_1025f8 ok  billed 0.00 MiB  elapsed 6228 ms  cap 2 GiB  sha256 8acbd10824bb
+  guard: project-scoped; account-wide usage not observable without billing export.
+test test_gold_grain_zone_daily OK
+guard job fleetiq_mtd_c9ea9f6b: metadata query billed 20.00 MiB of its 100 MiB cap
+guard: month-to-date billed 54.82 GiB (includes 20.00 MiB for this check)
+  snapshot only; this does not reserve capacity against concurrent jobs.
+job fleetiq_20261206_122154_4acdd5 ok  billed 0.00 MiB  elapsed 5544 ms  cap 2 GiB  sha256 440d6e971f17
+  guard: project-scoped; account-wide usage not observable without billing export.
+test test_gold_grain_zone_hour OK
+guard job fleetiq_mtd_96ff9c8c: metadata query billed 20.00 MiB of its 100 MiB cap
+guard: month-to-date billed 54.84 GiB (includes 20.00 MiB for this check)
+  snapshot only; this does not reserve capacity against concurrent jobs.
+job fleetiq_20261206_122215_3de853 ok  billed 0.00 MiB  elapsed 5681 ms  cap 2 GiB  sha256 4503c4914ad4
+  guard: project-scoped; account-wide usage not observable without billing export.
+test test_gold_keys OK
+guard job fleetiq_mtd_a4c6e9c7: metadata query billed 20.00 MiB of its 100 MiB cap
+guard: month-to-date billed 54.86 GiB (includes 20.00 MiB for this check)
+  snapshot only; this does not reserve capacity against concurrent jobs.
+job fleetiq_20261206_122236_ff15e0 ok  billed 18,344.00 MiB  elapsed 9147 ms  cap 25 GiB  sha256 8b56ec15b6c9
+  guard: project-scoped; account-wide usage not observable without billing export.
+test test_gold_oracle OK
+guard job fleetiq_mtd_a1ea61cd: metadata query billed 20.00 MiB of its 100 MiB cap
+guard: month-to-date billed 72.79 GiB (includes 20.00 MiB for this check)
+  snapshot only; this does not reserve capacity against concurrent jobs.
+job fleetiq_20261206_122302_d60da9 ok  billed 0.00 MiB  elapsed 5612 ms  cap 2 GiB  sha256 f8c370686eb3
+  guard: project-scoped; account-wide usage not observable without billing export.
+test test_gold_reconcile_exec_zone OK
+guard job fleetiq_mtd_1472c426: metadata query billed 20.00 MiB of its 100 MiB cap
+guard: month-to-date billed 72.81 GiB (includes 20.00 MiB for this check)
+  snapshot only; this does not reserve capacity against concurrent jobs.
+job fleetiq_20261206_122323_79a1d9 ok  billed 0.00 MiB  elapsed 5818 ms  cap 2 GiB  sha256 8931b2ecbc83
+  guard: project-scoped; account-wide usage not observable without billing export.
+test test_gold_reconcile_zone_hour OK
+guard job fleetiq_mtd_fbbbe7fd: metadata query billed 20.00 MiB of its 100 MiB cap
+guard: month-to-date billed 72.83 GiB (includes 20.00 MiB for this check)
+  snapshot only; this does not reserve capacity against concurrent jobs.
+job fleetiq_20261206_122345_a282a1 ok  billed 0.00 MiB  elapsed 5132 ms  cap 2 GiB  sha256 834be97e72e5
+  guard: project-scoped; account-wide usage not observable without billing export.
+test test_identity OK
+guard job fleetiq_mtd_174fb794: metadata query billed 20.00 MiB of its 100 MiB cap
+guard: month-to-date billed 72.85 GiB (includes 20.00 MiB for this check)
+  snapshot only; this does not reserve capacity against concurrent jobs.
+job fleetiq_20261206_122406_79c561 ok  billed 0.00 MiB  elapsed 5507 ms  cap 2 GiB  sha256 04e44142cc85
+  guard: project-scoped; account-wide usage not observable without billing export.
+test test_no_zero_counter OK
+guard job fleetiq_mtd_b68d03ff: metadata query billed 20.00 MiB of its 100 MiB cap
+guard: month-to-date billed 72.87 GiB (includes 20.00 MiB for this check)
+  snapshot only; this does not reserve capacity against concurrent jobs.
+job fleetiq_20261206_122427_26139a ok  billed 0.00 MiB  elapsed 5243 ms  cap 2 GiB  sha256 96c6031874e8
+  guard: project-scoped; account-wide usage not observable without billing export.
+test test_rule_names OK
+guard job fleetiq_mtd_9085811b: metadata query billed 20.00 MiB of its 100 MiB cap
+guard: month-to-date billed 72.89 GiB (includes 20.00 MiB for this check)
+  snapshot only; this does not reserve capacity against concurrent jobs.
+job fleetiq_20261206_122448_21458f ok  billed 0.00 MiB  elapsed 5582 ms  cap 2 GiB  sha256 f7edffcf700d
+  guard: project-scoped; account-wide usage not observable without billing export.
+eval bronze_total OK
+guard job fleetiq_mtd_ba13aac9: metadata query billed 20.00 MiB of its 100 MiB cap
+guard: month-to-date billed 72.91 GiB (includes 20.00 MiB for this check)
+  snapshot only; this does not reserve capacity against concurrent jobs.
+job fleetiq_20261206_122509_d91bd7 ok  billed 0.00 MiB  elapsed 5311 ms  cap 2 GiB  sha256 710213f172c3
+  guard: project-scoped; account-wide usage not observable without billing export.
+eval bronze_year_2018 OK
+guard job fleetiq_mtd_a9b33f1f: metadata query billed 20.00 MiB of its 100 MiB cap
+guard: month-to-date billed 72.93 GiB (includes 20.00 MiB for this check)
+  snapshot only; this does not reserve capacity against concurrent jobs.
+job fleetiq_20261206_122531_bbcb1d ok  billed 0.00 MiB  elapsed 5274 ms  cap 2 GiB  sha256 0d5844fde291
+  guard: project-scoped; account-wide usage not observable without billing export.
+eval bronze_year_2019 OK
+guard job fleetiq_mtd_9ccdb54d: metadata query billed 20.00 MiB of its 100 MiB cap
+guard: month-to-date billed 72.95 GiB (includes 20.00 MiB for this check)
+  snapshot only; this does not reserve capacity against concurrent jobs.
+job fleetiq_20261206_122552_384b5c ok  billed 0.00 MiB  elapsed 5494 ms  cap 2 GiB  sha256 0ab44c6efc43
+  guard: project-scoped; account-wide usage not observable without billing export.
+eval bronze_year_2020 OK
+guard job fleetiq_mtd_9f3901e2: metadata query billed 20.00 MiB of its 100 MiB cap
+guard: month-to-date billed 72.97 GiB (includes 20.00 MiB for this check)
+  snapshot only; this does not reserve capacity against concurrent jobs.
+job fleetiq_20261206_122613_7b54b7 ok  billed 0.00 MiB  elapsed 5430 ms  cap 2 GiB  sha256 ed9de4c7be6b
+  guard: project-scoped; account-wide usage not observable without billing export.
+eval bronze_year_2021 OK
+guard job fleetiq_mtd_e04b4744: metadata query billed 20.00 MiB of its 100 MiB cap
+guard: month-to-date billed 72.99 GiB (includes 20.00 MiB for this check)
+  snapshot only; this does not reserve capacity against concurrent jobs.
+job fleetiq_20261206_122635_7e234a ok  billed 0.00 MiB  elapsed 5390 ms  cap 2 GiB  sha256 ab2c2360531f
+  guard: project-scoped; account-wide usage not observable without billing export.
+eval bronze_year_2022 OK
+guard job fleetiq_mtd_ab2274f5: metadata query billed 20.00 MiB of its 100 MiB cap
+guard: month-to-date billed 73.01 GiB (includes 20.00 MiB for this check)
+  snapshot only; this does not reserve capacity against concurrent jobs.
+job fleetiq_20261206_122656_d7e0f8 ok  billed 0.00 MiB  elapsed 5323 ms  cap 2 GiB  sha256 2654ce727999
+  guard: project-scoped; account-wide usage not observable without billing export.
+eval silver_total OK
+guard job fleetiq_mtd_78c46ac1: metadata query billed 20.00 MiB of its 100 MiB cap
+guard: month-to-date billed 73.03 GiB (includes 20.00 MiB for this check)
+  snapshot only; this does not reserve capacity against concurrent jobs.
+job fleetiq_20261206_122718_ae6bf3 ok  billed 0.00 MiB  elapsed 5426 ms  cap 2 GiB  sha256 4ab03f82bb74
+  guard: project-scoped; account-wide usage not observable without billing export.
+eval counter_out_of_range_timestamp OK
+guard job fleetiq_mtd_dec55ccd: metadata query billed 20.00 MiB of its 100 MiB cap
+guard: month-to-date billed 73.04 GiB (includes 20.00 MiB for this check)
+  snapshot only; this does not reserve capacity against concurrent jobs.
+job fleetiq_20261206_122739_17122b ok  billed 0.00 MiB  elapsed 5335 ms  cap 2 GiB  sha256 a7b0c053cd58
+  guard: project-scoped; account-wide usage not observable without billing export.
+eval counter_missing_dropoff OK
+guard job fleetiq_mtd_a1df034c: metadata query billed 20.00 MiB of its 100 MiB cap
+guard: month-to-date billed 73.06 GiB (includes 20.00 MiB for this check)
+  snapshot only; this does not reserve capacity against concurrent jobs.
+job fleetiq_20261206_122801_c61900 ok  billed 0.00 MiB  elapsed 5347 ms  cap 2 GiB  sha256 6dc8b0c1c8a4
+  guard: project-scoped; account-wide usage not observable without billing export.
+eval counter_unknown_zone_bucket OK
+guard job fleetiq_mtd_d1956a60: metadata query billed 20.00 MiB of its 100 MiB cap
+guard: month-to-date billed 73.08 GiB (includes 20.00 MiB for this check)
+  snapshot only; this does not reserve capacity against concurrent jobs.
+job fleetiq_20261206_122822_11aa9c ok  billed 0.00 MiB  elapsed 5336 ms  cap 2 GiB  sha256 f55c3c0583fe
+  guard: project-scoped; account-wide usage not observable without billing export.
+eval counter_null_zone OK
+guard job fleetiq_mtd_6c0b5f9b: metadata query billed 20.00 MiB of its 100 MiB cap
+guard: month-to-date billed 73.10 GiB (includes 20.00 MiB for this check)
+  snapshot only; this does not reserve capacity against concurrent jobs.
+job fleetiq_20261206_122844_750524 ok  billed 0.00 MiB  elapsed 5513 ms  cap 2 GiB  sha256 746ccbf952a4
+  guard: project-scoped; account-wide usage not observable without billing export.
+eval counter_negative_fare OK
+guard job fleetiq_mtd_26e5e2b6: metadata query billed 20.00 MiB of its 100 MiB cap
+guard: month-to-date billed 73.12 GiB (includes 20.00 MiB for this check)
+  snapshot only; this does not reserve capacity against concurrent jobs.
+job fleetiq_20261206_122905_6e9ac5 ok  billed 0.00 MiB  elapsed 5317 ms  cap 2 GiB  sha256 a949e3aba98e
+  guard: project-scoped; account-wide usage not observable without billing export.
+eval counter_null_fare OK
+guard job fleetiq_mtd_874bee20: metadata query billed 20.00 MiB of its 100 MiB cap
+guard: month-to-date billed 73.14 GiB (includes 20.00 MiB for this check)
+  snapshot only; this does not reserve capacity against concurrent jobs.
+BigQuery error in query operation: Could not connect with BigQuery server due
+to: ServerNotFoundError('Unable to find the server at bigquery.googleapis.com')
+job fleetiq_20261206_122926_f462b9 FAILED  billed unknown  elapsed 32811 ms  cap 2 GiB (row written)
+eval counter_zero_distance ERROR
+guard job fleetiq_mtd_344d2b7d: metadata query billed 20.00 MiB of its 100 MiB cap
+guard: month-to-date billed 73.16 GiB (includes 20.00 MiB for this check)
+  snapshot only; this does not reserve capacity against concurrent jobs.
+job fleetiq_20261206_123116_21dd65 ok  billed 0.00 MiB  elapsed 22146 ms  cap 2 GiB  sha256 1023ff898bc6
+  guard: project-scoped; account-wide usage not observable without billing export.
+eval rejects_sum OK
+guard job fleetiq_mtd_47cbaa7a: metadata query billed 20.00 MiB of its 100 MiB cap
+guard: month-to-date billed 73.18 GiB (includes 20.00 MiB for this check)
+  snapshot only; this does not reserve capacity against concurrent jobs.
+job fleetiq_20261206_123156_5ca4f2 ok  billed 0.00 MiB  elapsed 5969 ms  cap 2 GiB  sha256 bd2202710715
+  guard: project-scoped; account-wide usage not observable without billing export.
+eval identity OK
+guard job fleetiq_mtd_b4ec5bb6: metadata query billed 20.00 MiB of its 100 MiB cap
+guard: month-to-date billed 73.20 GiB (includes 20.00 MiB for this check)
+  snapshot only; this does not reserve capacity against concurrent jobs.
+job fleetiq_20261206_123220_1727ea ok  billed 0.00 MiB  elapsed 5425 ms  cap 2 GiB  sha256 f8cbe81e5f07
+  guard: project-scoped; account-wide usage not observable without billing export.
+eval anchor_public_2018_window OK
+guard job fleetiq_mtd_896b29e6: metadata query billed 20.00 MiB of its 100 MiB cap
+guard: month-to-date billed 73.22 GiB (includes 20.00 MiB for this check)
+  snapshot only; this does not reserve capacity against concurrent jobs.
+job fleetiq_20261206_123241_6d5022 ok  billed 0.00 MiB  elapsed 5432 ms  cap 2 GiB  sha256 b7d53c0afb1b
+  guard: project-scoped; account-wide usage not observable without billing export.
+eval gold_zone_dim_rows OK
+guard job fleetiq_mtd_be66b1d0: metadata query billed 20.00 MiB of its 100 MiB cap
+guard: month-to-date billed 73.24 GiB (includes 20.00 MiB for this check)
+  snapshot only; this does not reserve capacity against concurrent jobs.
+job fleetiq_20261206_123302_725af2 ok  billed 0.00 MiB  elapsed 5705 ms  cap 2 GiB  sha256 61307e1cbf3f
+  guard: project-scoped; account-wide usage not observable without billing export.
+eval gold_exec_daily_days OK
+guard job fleetiq_mtd_734eb115: metadata query billed 20.00 MiB of its 100 MiB cap
+guard: month-to-date billed 73.26 GiB (includes 20.00 MiB for this check)
+  snapshot only; this does not reserve capacity against concurrent jobs.
+job fleetiq_20261206_123324_8f3b90 ok  billed 0.00 MiB  elapsed 6171 ms  cap 2 GiB  sha256 0f4283e45a62
+  guard: project-scoped; account-wide usage not observable without billing export.
+eval gold_zone_daily_rows OK
+guard job fleetiq_mtd_cb17637e: metadata query billed 20.00 MiB of its 100 MiB cap
+guard: month-to-date billed 73.28 GiB (includes 20.00 MiB for this check)
+  snapshot only; this does not reserve capacity against concurrent jobs.
+job fleetiq_20261206_123347_64ef01 ok  billed 0.00 MiB  elapsed 6182 ms  cap 2 GiB  sha256 c6c493eb9904
+  guard: project-scoped; account-wide usage not observable without billing export.
+eval gold_trips_total OK
+guard job fleetiq_mtd_1b8fb926: metadata query billed 20.00 MiB of its 100 MiB cap
+guard: month-to-date billed 73.30 GiB (includes 20.00 MiB for this check)
+  snapshot only; this does not reserve capacity against concurrent jobs.
+job fleetiq_20261206_123411_a5e831 ok  billed 0.00 MiB  elapsed 5641 ms  cap 2 GiB  sha256 fd0907cbe51a
+  guard: project-scoped; account-wide usage not observable without billing export.
+eval forecast_baseline_mae_holdout OK
+guard job fleetiq_mtd_72f8f720: metadata query billed 20.00 MiB of its 100 MiB cap
+guard: month-to-date billed 73.32 GiB (includes 20.00 MiB for this check)
+  snapshot only; this does not reserve capacity against concurrent jobs.
+job fleetiq_20261206_123433_4232f5 ok  billed 0.00 MiB  elapsed 6175 ms  cap 2 GiB  sha256 556af8bb9c83
+  guard: project-scoped; account-wide usage not observable without billing export.
+eval forecast_daily_rows OK
+guard job fleetiq_mtd_b555ad49: metadata query billed 20.00 MiB of its 100 MiB cap
+guard: month-to-date billed 73.34 GiB (includes 20.00 MiB for this check)
+  snapshot only; this does not reserve capacity against concurrent jobs.
+job fleetiq_20261206_123457_acdf51 ok  billed 0.00 MiB  elapsed 5319 ms  cap 2 GiB  sha256 b54e9af629fc
+  guard: project-scoped; account-wide usage not observable without billing export.
+eval forecast_holdout_days OK
+guard job fleetiq_mtd_04d4969d: metadata query billed 20.00 MiB of its 100 MiB cap
+guard: month-to-date billed 73.36 GiB (includes 20.00 MiB for this check)
+  snapshot only; this does not reserve capacity against concurrent jobs.
+job fleetiq_20261206_123519_8dd6f4 ok  billed 0.00 MiB  elapsed 5709 ms  cap 2 GiB  sha256 8d6d5487e8b0
+  guard: project-scoped; account-wide usage not observable without billing export.
+eval forecast_holdout_coverage OK
+guard job fleetiq_mtd_3a9305cf: metadata query billed 20.00 MiB of its 100 MiB cap
+guard: month-to-date billed 73.38 GiB (includes 20.00 MiB for this check)
+  snapshot only; this does not reserve capacity against concurrent jobs.
+job fleetiq_20261206_123543_c1efb8 ok  billed 0.00 MiB  elapsed 5971 ms  cap 2 GiB  sha256 70091fda75f8
+  guard: project-scoped; account-wide usage not observable without billing export.
+eval forecast_band_endpoints OK
+provenance FAIL — 1 problem(s):
+  sql/evals/counter_zero_distance.sql: no job JSON for fleetiq_20261206_122926_f462b9
+
+stack digest at gate end - the gating stack and SQL tree are hashed again and compared:
+stack digest at gate end - 6 script(s), 80 SQL file(s), manifest sha256 b3e2b3bdda4edc5f
+  scripts/bq.ps1 2e601ab556d1d25b3402d8b4badb6902f62ede4c9d5385caac0da94b49030ea1
+  scripts/bench.ps1 40aa2b2111eb92ac5659f11afe961960d163c0eb5e8d10f02aededd1c03e1344
+  scripts/gate.ps1 70fecf56d1900def5eac12f172a8910e36a914b9650484f7d8920008ea115fde
+  scripts/build.ps1 2d3fdfdf7f384169f6b5bd1ac1301510bb3f3cbba12d77de229b9555d1187244
+  scripts/preflight.ps1 58726c5f2800e0340a80666330521a251b87e25665552dbdc440fb2e918922b7
+  scripts/guard-attack.ps1 6c6343df5f3b19cba04c5b648d05ea4b5ef05a06f3c39216364481bca7b465a0
+stack OK — 6 script(s) and 80 SQL file(s) unchanged from start to end
+tests 19/19 evals 25/26 - FAIL (2)
+GATE_EXIT=1

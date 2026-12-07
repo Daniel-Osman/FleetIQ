@@ -24,7 +24,7 @@ $bad = @($phases | Where-Object { $valid -notcontains $_ })
 if ($bad.Count -gt 0) { throw "unknown phase: $($bad -join ', ') (use bronze, silver, gold, all, or a comma list)" }
 if ($phases -contains 'all') { $phases = @('bronze','silver','gold') }
 
-function RunSql([string]$rel, [int]$gib) {
+function RunSql([string]$rel, [double]$gib) {
   Write-Host "`n== $rel" -ForegroundColor Cyan
   $rows = & $bq run (Join-Path $root $rel) -MaxGiB $gib
   if ($LASTEXITCODE -ne 0) { throw "failed: $rel" }

@@ -10,6 +10,11 @@
     'test_counters_agree.sql'
     'test_fixture_rules.sql'
     'test_fixture_shape.sql'
+    'test_forecast_baseline_lag.sql'
+    'test_forecast_calendar.sql'
+    'test_forecast_metric_fixture.sql'
+    'test_forecast_provenance.sql'
+    'test_forecast_values.sql'
     'test_gold_grain_zone_daily.sql'
     'test_gold_grain_zone_hour.sql'
     'test_gold_keys.sql'
@@ -42,5 +47,10 @@
     'gold_exec_daily_days.sql'
     'gold_zone_daily_rows.sql'
     'gold_trips_total.sql'
+    'forecast_band_endpoints.sql'
+    'forecast_baseline_mae_holdout.sql'
+    'forecast_daily_rows.sql'
+    'forecast_holdout_coverage.sql'
+    'forecast_holdout_days.sql'
   )
 }
