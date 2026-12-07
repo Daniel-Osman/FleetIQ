@@ -1,6 +1,6 @@
 # NOW - FleetIQ
 
-Index: NYC TLC trips in BigQuery. **M-01 PASS**; billing linked (D29); **M-02b closed; measurement PASS, `bench PASS` withheld by D37. M-02c docs closed PASS 2026-12-04; reviewer `helm/shipwright-reviewer-flash` (DeepSeek V4.1 Flash).** **M-03 portfolio case study PASS 2026-12-05; reviewer `helm/shipwright-reviewer` (GPT-6.2 Sol); committed and pushed, `d325b83`.** **M-04 forecast PASS 2026-12-07; reviewer `helm/shipwright-reviewer`; six review rounds, five FAIL on provenance, all closed by named negative runs; nothing committed.** committed `d142afc`, not pushed.
+Index: NYC TLC trips in BigQuery. M-04 forecast PASS; M-02a unproven, bench withheld, canvas not built. Next: Daniel's push call.
 
 ## Status
 
