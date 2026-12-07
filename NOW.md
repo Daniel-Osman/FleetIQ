@@ -1,10 +1,10 @@
 # NOW - FleetIQ
 
-Index: NYC TLC trips in BigQuery. **M-01 PASS**; billing linked (D29); **M-02b closed; measurement PASS, `bench PASS` withheld by D37. M-02c docs closed PASS 2026-12-04; reviewer `helm/shipwright-reviewer-flash` (DeepSeek V4.1 Flash).** **M-03 portfolio case study PASS 2026-12-05; reviewer `helm/shipwright-reviewer` (GPT-6.2 Sol); committed and pushed, `d325b83`.** **M-04 forecast PASS 2026-12-07; reviewer `helm/shipwright-reviewer`; six review rounds, five FAIL on provenance, all closed by named negative runs; nothing committed.**
+Index: NYC TLC trips in BigQuery. **M-01 PASS**; billing linked (D29); **M-02b closed; measurement PASS, `bench PASS` withheld by D37. M-02c docs closed PASS 2026-12-04; reviewer `helm/shipwright-reviewer-flash` (DeepSeek V4.1 Flash).** **M-03 portfolio case study PASS 2026-12-05; reviewer `helm/shipwright-reviewer` (GPT-6.2 Sol); committed and pushed, `d325b83`.** **M-04 forecast PASS 2026-12-07; reviewer `helm/shipwright-reviewer`; six review rounds, five FAIL on provenance, all closed by named negative runs; nothing committed.** committed `d142afc`, not pushed.
 
 ## Status
 
-**M-04 demand forecast PASS 2026-12-07.** ARIMA_PLUS over `gold.exec_daily` against a seasonal-naive baseline on two frozen holdouts. Experiment 1 (84 days) the model loses: MAE 23,479.726183 / MASE 0.275682 vs baseline 11,958.690476 / 0.140410, relative 1.963403. Experiment 2 (28 days, training end 2022-11-03) the model wins: 15,457.273323 / 0.544104 vs 16,420.107143 / 0.577996, relative 0.941363. MAPE is a caveat, counts are accepted trips. Data delivery `site/data/forecast.json` 44,006 B, byte-identical to job `fleetiq_20261207_090032_68f18f`'s cell; chart 04 stays Arc C. **Nothing committed, pushed, published or deployed.**
+**M-04 demand forecast PASS 2026-12-07.** ARIMA_PLUS over `gold.exec_daily` against a seasonal-naive baseline on two frozen holdouts. Experiment 1 (84 days) the model loses: MAE 23,479.726183 / MASE 0.275682 vs baseline 11,958.690476 / 0.140410, relative 1.963403. Experiment 2 (28 days, training end 2022-11-03) the model wins: 15,457.273323 / 0.544104 vs 16,420.107143 / 0.577996, relative 0.941363. MAPE is a caveat, counts are accepted trips. Data delivery `site/data/forecast.json` 44,006 B, byte-identical to job `fleetiq_20261207_090032_68f18f`'s cell; chart 04 stays Arc C. **Committed `d142afc`, not pushed.**
 
 **M-03 delivered.** Portfolio case study at `site/index.html`, one self-contained page fed by
 `site/data/exec.json` (1,797 rows), extract at `sql/exports/exec_daily_extract.sql`; every figure
@@ -37,7 +37,7 @@ Closed detail: HISTORY.md
 
 ## Next
 
-- **M-04 is uncommitted**: 61 paths at HEAD `e5a1bbe`, gate 7 green (`docs/evidence/m04-gate-7.txt`); commit and push need Daniel's word.
+- **M-04 committed, not pushed** (`d142afc`); push needs Daniel's word.
 - **M-03 closed**: `site/`, `sql/exports/` and the D38 doc edits are committed and pushed
   (`d325b83`); `sql/_rendered/` is generated and untracked.
 - **Chart upgrade committed, not pushed** (`21ea64b`); pushing needs Daniel's word.
@@ -53,6 +53,7 @@ Closed detail: HISTORY.md
 - Gate 7 `tests 19/19 evals 26/26 - PASS`, `GATE_EXIT=0`, manifest `5529c97f…296d`.
 - Four zero-row holdout attacks: approved-row perturbation `fleetiq_20261207_082334_afe79b`, NULL side `fleetiq_20261207_082223_cbd28f`, series row count `fleetiq_20261207_082255_b67ad7`, and date shift `fleetiq_20261207_085906_2f6b6f`.
 - Export cell 44,006 B sha `03c84a51…9b8c` equals `site/data/forecast.json`.
+- Commit `d142afc` on `e5a1bbe`; `git status --short` empty after it; 62 paths committed.
 
 ## Verified (2026-12-05, M-03)
 
