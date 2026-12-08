@@ -5,6 +5,9 @@
 #>
 @{
   tests = @(
+    'test_allocation_apportionment.sql'
+    'test_allocation_backtest.sql'
+    'test_allocation_marts.sql'
     'test_bronze_per_year.sql'
     'test_bronze_total.sql'
     'test_counters_agree.sql'
@@ -52,5 +55,6 @@
     'forecast_daily_rows.sql'
     'forecast_holdout_coverage.sql'
     'forecast_holdout_days.sql'
+    'gold_zone_hour_profile_rows.sql'
   )
 }

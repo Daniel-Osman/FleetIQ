@@ -1,8 +1,10 @@
 # NOW - FleetIQ
 
-Index: NYC TLC trips in BigQuery. M-04 forecast PASS; M-02a unproven, bench withheld, canvas not built. Next: Daniel's push call.
+Index: NYC TLC trips in BigQuery. M-05 decision intelligence PASS (Arc B); M-04 forecast PASS; M-02a unproven, bench withheld, canvas not built. Next: Arc C.
 
 ## Status
+
+**M-05 decision intelligence PASS 2026-12-08.** Simulated fleet allocation across zones for one (day-of-week, hour) slot by exact-rational largest remainder under volume, yield and balanced rules; 8-week backtest assumes 100 trips/vehicle/week and measures captured pickup volume only. `site/data/allocation.json` 902,643 B, sha `7036895b...4caf`, equals the captured cell of job `fleetiq_20261208_103914_2c0d8f`. Simulation only: it cannot see unserved demand; no savings or profit claim. **PASS - GPT-6.2 Sol, helm/shipwright-reviewer, 2026-12-08, independent (ran the gate itself).**
 
 **M-04 demand forecast PASS 2026-12-07.** ARIMA_PLUS over `gold.exec_daily` against a seasonal-naive baseline on two frozen holdouts. Experiment 1 (84 days) the model loses: MAE 23,479.726183 / MASE 0.275682 vs baseline 11,958.690476 / 0.140410, relative 1.963403. Experiment 2 (28 days, training end 2022-11-03) the model wins: 15,457.273323 / 0.544104 vs 16,420.107143 / 0.577996, relative 0.941363. MAPE is a caveat, counts are accepted trips. Data delivery `site/data/forecast.json` 44,006 B, byte-identical to job `fleetiq_20261207_090032_68f18f`'s cell; chart 04 stays Arc C. **Committed `d142afc`, not pushed.**
 
@@ -37,6 +39,7 @@ Closed detail: HISTORY.md
 
 ## Next
 
+- **Arc B M-05 is uncommitted** at HEAD `475b00e`; Arc C is next.
 - **M-04 committed, not pushed** (`d142afc`); push needs Daniel's word.
 - **M-03 closed**: `site/`, `sql/exports/` and the D38 doc edits are committed and pushed
   (`d325b83`); `sql/_rendered/` is generated and untracked.
@@ -47,6 +50,12 @@ Closed detail: HISTORY.md
 - **Budget live (D31):** `fleetiq-guard` on `projects/827696433055`, 5 USD/month, 50% / 100% / 100%
   forecasted; December spend 45.14 GiB of the 250 GiB default guard, no override.
 - Not authorized: publish, Data Studio report, forecasting, reject-rule changes, silver rebuild.
+
+## Verified (2026-12-08, M-05)
+
+- Gate 3 exit 0: `tests 22/22 evals 27/27 - PASS`; manifest `cc728e2b...a47`.
+- Reviewer's independent reruns `fleetiq_20261208_123750_13e955` / `fleetiq_20261208_123826_038c51` at 0 B; its 42-stop control rebuild matched baseline capture deltas.
+- `allocation.json` 902,643 B sha `7036895b...4caf` equals the captured cell.
 
 ## Verified (2026-12-07, M-04)
 

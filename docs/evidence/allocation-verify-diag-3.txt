@@ -1,0 +1,21 @@
+check_name,n_bad,examples
+zones_count,1,zones=259 expected=260
+zones_vs_daily,1,"zones-only:1, zones-only:10, zones-only:100, zones-only:101, zones-only:102"
+bt_bounds,0,
+bt_control,0,
+bt_demand,0,
+bt_empty_mark,0,
+bt_sum,0,
+numeric_bound,0,
+ref_empty_mark,0,
+ref_recompute,0,
+ref_sum,0,
+ref_zero_weight,0,
+slot_duplicate,0,
+slot_range,0,
+slots_len,0,
+week_days,0,
+week_partial,0,
+weeks_count,0,
+zip,0,i=0 dow=1/1 hod=0/0 zi=0/0 trips=34/34 fare=2234.02/2234.02 | i=1 dow=1/1 hod=0/0 zi=1/1 trips=110/110 fare=4721.97/4721.97 | i=2 dow=1/1 hod=0/0 zi=2/2 trips=7171/7171 fare=118993.23/118993.23
+zones_vs_profile,0,"zones-only:1, zones-only:10, zones-only:100, zones-only:101, zones-only:102"

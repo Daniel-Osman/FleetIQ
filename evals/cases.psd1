@@ -8,7 +8,7 @@
   no quote escaping sits in this data file. `count` is the expected case total: the gate refuses
   to report success when the loaded count differs, because a truncated list once ran 3 of 16.
 
-  Twenty of these are drift checks against our own build outputs, including the four gold cases
+  Twenty-one of these are drift checks against our own build outputs, including the four gold cases
   added for M-02a (`gold_zone_dim_rows`, `gold_exec_daily_days`, `gold_zone_daily_rows`,
   `gold_trips_total`). `anchor_public_2018_window` is the one independent anchor: its expected
   value comes from the public shard itself, measured on 2026-11-24 under a 1 GiB cap (785 MiB
@@ -21,7 +21,7 @@
   service dates in both directions, so the day count comes from silver, not from the mart.
 #>
 @{
-  count = 26
+  count = 27
   cases = @(
     @{ name = 'bronze_total';   file = 'bronze_total.sql';   expected = '279279726' }
     @{ name = 'bronze_year_2018'; file = 'bronze_year_2018.sql'; expected = '102871376' }
@@ -55,5 +55,8 @@
     @{ name = 'forecast_holdout_days';          file = 'forecast_holdout_days.sql';          expected = '84' }
     @{ name = 'forecast_holdout_coverage';      file = 'forecast_holdout_coverage.sql';      expected = '0' }
     @{ name = 'forecast_band_endpoints';        file = 'forecast_band_endpoints.sql';        expected = '0' }
+    # the profile's measured row count (docs/model/dictionary.md): sparse by construction, so a
+    # dropped or duplicated cell changes it. M-02a froze the other three marts, not this one.
+    @{ name = 'gold_zone_hour_profile_rows';    file = 'gold_zone_hour_profile_rows.sql';    expected = '42173' }
   )
 }
