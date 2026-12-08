@@ -1,6 +1,6 @@
 # NOW - FleetIQ
 
-Index: NYC TLC trips in BigQuery. M-05 decision intelligence PASS (Arc B); M-04 forecast PASS; M-02a unproven, bench withheld, canvas not built. Next: Arc C.
+Index: NYC TLC trips in BigQuery. M-05 decision intelligence PASS (Arc B), committed `73b4a9a`, pushed; M-04 forecast PASS; M-02a unproven, bench withheld, canvas not built. Next: Arc C.
 
 ## Status
 
@@ -39,7 +39,7 @@ Closed detail: HISTORY.md
 
 ## Next
 
-- **Arc B M-05 is uncommitted** at HEAD `475b00e`; Arc C is next.
+- **Arc B M-05 committed `73b4a9a`, pushed**; Arc C is next.
 - **M-04 committed, not pushed** (`d142afc`); push needs Daniel's word.
 - **M-03 closed**: `site/`, `sql/exports/` and the D38 doc edits are committed and pushed
   (`d325b83`); `sql/_rendered/` is generated and untracked.
@@ -56,6 +56,7 @@ Closed detail: HISTORY.md
 - Gate 3 exit 0: `tests 22/22 evals 27/27 - PASS`; manifest `cc728e2b...a47`.
 - Reviewer's independent reruns `fleetiq_20261208_123750_13e955` / `fleetiq_20261208_123826_038c51` at 0 B; its 42-stop control rebuild matched baseline capture deltas.
 - `allocation.json` 902,643 B sha `7036895b...4caf` equals the captured cell.
+- Commit `73b4a9a` pushed; `git status --short` empty after it.
 
 ## Verified (2026-12-07, M-04)
 
