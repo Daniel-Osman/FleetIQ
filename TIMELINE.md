@@ -2,6 +2,9 @@
 
 One line per milestone, newest first. Typed by `helm/scribe` from the verdict; the record is `tasks/todo.md`, the detail `HISTORY.md`.
 
+## 2026-12-08 — M-06 portfolio completion (Arc C) — FAIL (recorded bypass)
+Dashboards 02-05 ship as sections in the self-contained `site/index.html`: geographic demand, forecast and decision lab; page 1,127,230 B, README 6,885 B, screenshots regenerated. Not committed at HEAD `adc587e` (13 dirty paths). The reviewer failed solely for the missing separate Arc C plan gate; Daniel accepted the bypass 2026-12-08. Gates: Gate 1 `docs/evidence/m06-gate-1.txt` (Helm-run) and the independent Gate 2 `docs/evidence/m06-gate-2.txt` (reviewer-run in a disposable copy, byte-identical capture) - both exit 0, `tests 22/22 evals 27/27 - PASS`, provenance 49 executions, stack unchanged, manifest `792977d18b64d0b972841735da3cb8e195e1f6718e4b005288e104bc5fca36d1` (8,808 B, 94 entries).
+
 ## 2026-12-08 - M-05 decision intelligence (allocation engine) - PASS
 Three strategies (`volume`, `yield`, `balanced`) apportion N vehicles over one (day-of-week, hour) slot by exact-rational largest remainder; sum-to-N is proved. The 8-week backtest allocates from W-1; volume is the exact-zero baseline control. 100 trips/vehicle/week is an assumption. Captured pickup volume only - no unserved demand, no savings or profit claim. `site/data/allocation.json` 902,643 B sha `7036895b...4caf`, byte-identical to extract job `fleetiq_20261208_103914_2c0d8f`'s cell.
 Review history: plan gate REVISE with 7 findings, one revision; diff review FAIL on a NUMERIC guard that could overflow while checking its own bound; fix used the division-form bound `w_total <= DIV(10^29-1, max_n)` and added a 10^25 fixture; follow-up UNPROVEN until the reviewer re-ran the overflow fixture and extract (jobs `fleetiq_20261208_123750_13e955` and `fleetiq_20261208_123826_038c51`, both cache hits at 0 B, payload byte-identical) and ran the full gate itself.

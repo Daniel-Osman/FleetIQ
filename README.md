@@ -5,8 +5,11 @@ public TLC tables: 279,279,726 bronze rows, a silver layer that applies seven or
 rules and counts what it drops, and gold marts at zone, day and hour grain. Every number below
 is produced by SQL in this repo; no figure was typed in from a spreadsheet.
 
-![FleetIQ case study: daily trips, seasonality and weekday demand](docs/screenshots/case-study-1440.png)
-*The case study page in `site/index.html` - every figure drawn from `site/data/exec.json`, 1,797 daily rows.*
+![FleetIQ case study page: daily trips, geographic demand, demand forecast, allocation lab, seasonality and weekday charts](docs/screenshots/case-study-1440.png)
+*The case study page in `site/index.html` - six data sections (volume, geography, forecast,
+allocation lab, seasonality, weekday) fed by `site/data/exec.json`, `site/data/forecast.json` and
+`site/data/allocation.json` plus the zone centroids, all inlined into one self-contained file:
+no CDN, no fetch, offline from `file://`.*
 
 ## Results
 
@@ -20,6 +23,28 @@ is produced by SQL in this repo; no figure was typed in from a spreadsheet.
 | Zones in the dimension | 260 | `evals/cases.psd1` (`gold_zone_dim_rows`) |
 | Zone-day mart rows | 402,813 | `evals/cases.psd1` (`gold_zone_daily_rows`) |
 | Zone-hour cells populated | 42,173 of 43,680 | `docs/model/dictionary.md` (42,173); `docs/decisions.md` D32 (43,680) |
+| M-04 forecast MAE, exp 1 (84-day holdout) | 23,479.726183 model vs 11,958.690476 naive | `site/data/forecast.json`; `docs/costs/forecast.md` Table 1 |
+| M-04 forecast MASE, exp 1 | 0.275682 model vs 0.140410 naive | `site/data/forecast.json`; `docs/costs/forecast.md` Table 1 |
+| M-04 relative MAE, exp 1 | 1.963403 - the model loses | `site/data/forecast.json` |
+| M-04 forecast MAE, exp 2 (28-day holdout) | 15,457.273323 model vs 16,420.107143 naive | `site/data/forecast.json`; `docs/costs/forecast.md` Table 2 |
+| M-04 forecast MASE, exp 2 | 0.544104 model vs 0.577996 naive | `site/data/forecast.json`; `docs/costs/forecast.md` Table 2 |
+| M-04 relative MAE, exp 2 | 0.941363 - the model wins | `site/data/forecast.json` |
+| M-04 corrected pair, partial days excluded | exp 1 relative 2.151905 (`D` 82,591.395367, 1,295 pairs); exp 2 relative 0.904711 (`D` 28,274.644951, 307 pairs) | `docs/costs/forecast.md` Table 3 |
+| M-05 backtest capture mean | 2.65% at N=200 for all three rules; over all 42 stops volume 11.20%, balanced 11.15%, yield 10.96% | `site/data/allocation.json` (`backtest.rows`) |
+| M-05 backtest capacity | c = 100 trips per vehicle per week | `site/data/allocation.json` (`capacity_trips_per_vehicle_week`) |
+
+M-04 scored ARIMA_PLUS against a seasonal-naive baseline (`y_{t-364}`) on two holdouts frozen
+before training: the model loses experiment 1 (relative MAE 1.963403, roughly twice as wrong as
+the baseline) and wins experiment 2 (0.941363). The partial-day rule, written before the
+recomputation, excludes truncated days from model and baseline at once; the corrected pair is
+2.151905 and 0.904711, and both `D` denominators move with it. MAPE is a diagnostic, not
+accuracy: one truncated day owns the percentage.
+
+M-05 apportions a simulated fleet across one slot's pickup zones by largest remainder over exact
+rational quotas, and backtests eight autumn-2022 weeks against completed pickups at 100 trips per
+vehicle per week. Capture is the same for all three rules at N=200 (2.65%) while the modelled
+fare mean differs; it measures captured pickup volume only. It cannot see unserved demand, and
+nothing here is a savings or profit claim.
 
 Partition pruning, measured 2026-12-04 on `gold.zone_daily` against an unpartitioned twin
 (`docs/costs/benchmark.md`):
@@ -36,7 +61,7 @@ Partition pruning, measured 2026-12-04 on `gold.zone_daily` against an unpartiti
 | `evals/` | frozen counters and their manifest: the test oracle. A changed number is a spec change |
 | `scripts/` | `bq.ps1` (the capped query wrapper) and the setup, build, gate, preflight and bench runners |
 | `docs/` | data model, decisions, cost benchmark, specs, evidence captures, runbook |
-| `site/` | the static case study page and the daily extract that feeds it |
+| `site/` | the static case study page and the data extracts that feed it |
 | `notebooks/` | the BigQuery walkthrough |
 
 ## Reproduce
@@ -66,6 +91,11 @@ The unfinished parts, stated plainly:
 - **Gold marts: built, UNPROVEN, no defect.** Four marts built and gated, and an independent
   session reproduced the captures, but the plan gate was never cleared (D33), so nothing is signed
   as plan-approved (`NOW.md`).
+- **The forecast is not uniformly better than the baseline.** Experiment 1 loses (relative MAE
+  1.963403; 2.151905 on the corrected pair), experiment 2 wins (0.941363; 0.904711). MAPE is a
+  caveat, counts are accepted trips.
+- **The allocation engine is a simulation.** Eight backtest weeks, 100 trips per vehicle per week,
+  captured pickup volume only: no unserved demand is visible, and no savings or profit is claimed.
 - **Counts are trips.** 272,085,511 is accepted taxi trips, not riders and not unique customers.
 - **The dashboard is not built.** The Data Studio canvas was abandoned (D38); `site/` carries the
   case study instead.

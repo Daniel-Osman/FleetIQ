@@ -202,6 +202,12 @@ The D46 gate run (2026-12-08, capture `docs/evidence/m05-gate-1.txt`) is a separ
 part of D45's envelope: its 98 wrapper rows billed 21,722,300,416 B (20.23 GiB), 19,235,078,144 B of
 it the gold oracle, which did not cache-hit this time. D46 authorized it separately.
 
+## The centroid extract (M-06 / Arc C, 2026-12-08)
+
+| Job | What | Processed B | Billed B | Cap B |
+|---|---|---|---|---|
+| `fleetiq_20261208_132454_360638` | section 02 centroid extract, `sql/exports/zone_centroids.sql` - 260 rows; guard `fleetiq_mtd_354f8e2d` 474,360 / 20,971,520 / 104,857,600 | 12,454 | 10,485,760 | 33,554,432 |
+
 ## Limitations
 
 As the spec's list: completed pickups only, no unserved demand, supply, cost or profit; the
