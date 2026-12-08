@@ -1,10 +1,10 @@
 # NOW - FleetIQ
 
-Index: NYC TLC trips in BigQuery. M-06 portfolio completion (Arc C) recorded bypass, uncommitted at `adc587e`; M-05 decision intelligence PASS (Arc B), committed `73b4a9a`, pushed; M-04 forecast PASS; M-02a unproven, bench withheld, canvas not built. Next: Daniel's commit call.
+Index: NYC TLC trips in BigQuery. M-06 portfolio completion (Arc C) recorded bypass, committed `e91edad`, pushed; M-05 decision intelligence PASS (Arc B), committed `73b4a9a`, pushed; M-04 forecast PASS; M-02a unproven, bench withheld, canvas not built. Next: Arc B.
 
 ## Status
 
-**M-06 portfolio completion (Arc C), 2026-12-08.** Dashboards 02-05 ship as page sections in the one self-contained `site/index.html`: geographic demand, forecast, and decision lab. Page 122,069 -> 1,127,230 B; README 4,008 -> 6,885 B; screenshots regenerated. The final reviewer verdict was FAIL solely because Arc C had no separate plan gate; Daniel accepted a recorded bypass. Every product check passed. Tree HEAD `adc587e`, 13 dirty paths before commit; nothing committed.
+**M-06 portfolio completion (Arc C), 2026-12-08.** Dashboards 02-05 ship as page sections in the one self-contained `site/index.html`: geographic demand, forecast, and decision lab. Page 122,069 -> 1,127,230 B; README 4,008 -> 6,885 B; screenshots regenerated. The final reviewer verdict was FAIL solely because Arc C had no separate plan gate; Daniel accepted a recorded bypass. Every product check passed. Tree HEAD `adc587e`, 13 dirty paths before commit; committed `e91edad`, pushed.
 
 **M-05 decision intelligence PASS 2026-12-08.** Simulated fleet allocation across zones for one (day-of-week, hour) slot by exact-rational largest remainder under volume, yield and balanced rules; 8-week backtest assumes 100 trips/vehicle/week and measures captured pickup volume only. `site/data/allocation.json` 902,643 B, sha `7036895b...4caf`, equals the captured cell of job `fleetiq_20261208_103914_2c0d8f`. Simulation only: it cannot see unserved demand; no savings or profit claim. **PASS - GPT-6.2 Sol, helm/shipwright-reviewer, 2026-12-08, independent (ran the gate itself).**
 
@@ -41,7 +41,7 @@ Closed detail: HISTORY.md
 
 ## Next
 
-- Arc C M-06 is uncommitted at `adc587e`; commit is Daniel's call.
+- Arc C M-06 committed `e91edad`, pushed.
 - **Arc B M-05 committed `73b4a9a`, pushed**; Arc C is next.
 - **M-04 committed, not pushed** (`d142afc`); push needs Daniel's word.
 - **M-03 closed**: `site/`, `sql/exports/` and the D38 doc edits are committed and pushed
@@ -66,6 +66,7 @@ Closed detail: HISTORY.md
 - Gate 1 and independent Gate 2 captures: `docs/evidence/m06-gate-1.txt` and `docs/evidence/m06-gate-2.txt`; both exit 0, tests 22/22 evals 27/27 PASS.
 - Reviewer holdouts passed, including 390 px, Saturday 03:00, yield, N=975, tie-break, byte-identical payloads/screenshots, and offline reload.
 - `site/index.html` 1,127,230 B; README 6,885 B; screenshots 883,399 / 635,102 / 71,420 B.
+- Commit `e91edad` pushed; `git status --short` empty after it.
 
 ## Verified (2026-12-07, M-04)
 
